@@ -42,8 +42,12 @@ h2{font:800 20px/1.25 var(--round);margin:22px 0 0}
 .mode i{font-style:normal;font-size:28px;line-height:1;display:block}
 .mode b{display:block;font:800 16px/1.25 var(--round);margin-top:8px}
 .mode small{display:block;color:var(--muted);font-size:13.5px;line-height:1.35;margin-top:2px}
-.mode.wide{grid-column:1/-1;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;min-height:0}
-.mode.wide b{margin-top:0}
+.grp{font:800 15px/1.3 var(--round);color:var(--muted);margin:18px 0 0}
+.wdh{display:flex;align-items:center;gap:10px;font:800 18px/1.25 var(--round);margin:0 0 8px}
+.wdh em{margin-left:auto;font:800 13px/1.2 var(--round);padding:5px 9px;border-radius:9px;background:var(--badbg);white-space:nowrap}
+.wdr{margin:0;display:grid;gap:8px}
+.wdr dt{font:800 13px/1.4 var(--round);color:var(--muted)}
+.wdr dd{margin:0 0 2px;font-size:16px;line-height:1.42}
 .tnl{margin:0;padding-left:20px;font-size:16px;line-height:1.45}
 .tnl li{margin:6px 0}
 .src{font-size:13.5px}
@@ -152,7 +156,7 @@ body.incase .foot{display:none}
   <p class="muted">Patient pictures are AI-generated (Grok).</p>
 </footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="cases.js?v=2"></script>
+<script src="cases.js?v=3"></script>
 <script>
 'use strict';
 /* ---------- storage: cookie first, localStorage copy ---------- */
@@ -166,7 +170,7 @@ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
 /* per case id: 0 new, 1 smooth, 2 run it again */
 let prog={},best=0,soundOn=true;
-const st=id=>prog[id]||0,byId=new Map(CASES.map(c=>[c.id,c])),MAXID=Math.max(...CASES.map(c=>c.id));
+const st=id=>prog[id]||0,byId=new Map(CASES.map(c=>[c.id,c])),ORDER=GROUPS.flatMap(g=>g[1]).map(i=>byId.get(i)),MAXID=Math.max(...CASES.map(c=>c.id));
 function encode(){let s="";for(let i=1;i<=MAXID;i++)s+=st(i);return "d1."+s+"."+best}
 function decode(t){const m=String(t||"").match(/^d1\.([0-2]*)\.(\d+)$/);if(!m)return false;prog={};[...m[1]].forEach((c,i)=>{if(+c)prog[i+1]=+c});best=Math.min(+m[2],FAST.length);return true}
 function save(){const c=encode(),a=setCookie(CK,c),b=lsSet(LK,c);$("saveStatus").textContent=a||b?"✓ Progress is saved on this device. What you say or type is not saved.":"⚠︎ This browser is blocking storage, so progress won't be kept."}
@@ -203,18 +207,19 @@ const attending=(q,who)=>`<div class="say"><span class="face" aria-hidden="true"
 let run=null,fast=null;
 function home(){
   run=null;fast=null;document.body.classList.remove("incase");
-  const smooth=CASES.filter(c=>st(c.id)===1).length,next=CASES.find(c=>!st(c.id))||CASES.find(c=>st(c.id)===2);
+  const smooth=CASES.filter(c=>st(c.id)===1).length,next=ORDER.find(c=>!st(c.id))||ORDER.find(c=>st(c.id)===2);
   screen(`<h1>“So, what's your disposition?”</h1>
   <p class="sub">Practice the answer out loud until it comes on its own.</p>
   <button class="primary big" data-a="open" data-id="${(next||CASES[Math.floor(Math.random()*CASES.length)]).id}" type="button">▶︎ ${next?(Object.keys(prog).length?"Next patient":"See your first patient"):"Run a random patient"}</button>
   <div class="modes">
     <button class="mode" data-a="method" type="button"><i aria-hidden="true">🧭</i><b>How to decide</b><small>4 questions that get you to an answer</small></button>
     <button class="mode" data-a="fast" type="button"><i aria-hidden="true">⚡</i><b>Speed drill</b><small>${FAST.length} quick calls${best?`. Best: ${best}`:", 20 seconds each"}</small></button>
-    <button class="mode wide" data-a="tn" type="button"><i aria-hidden="true">🔒</i><span><b>Tennessee holds</b><small>The four-part test, and what you can sign</small></span></button>
+    <button class="mode" data-a="tn" type="button"><i aria-hidden="true">🔒</i><b>Tennessee holds</b><small>6-404 test, changing status, what you can sign</small></button>
+    <button class="mode" data-a="wd" type="button"><i aria-hidden="true">🌡️</i><b>Withdrawal</b><small>Alcohol, sedatives, opioids, or you can't tell</small></button>
   </div>
   <div class="card"><p class="kick">The sentence to memorize</p><p class="shape" style="margin:0">My disposition is <b>what</b>, because <b>why</b>. The main risk is <b>risk</b>, and what makes it safe is <b>plan</b>.</p></div>
   <h2>Patients</h2><p class="sub">${smooth} of ${CASES.length} smooth</p>
-  ${CASES.map(c=>`<button class="crow" data-a="open" data-id="${c.id}" type="button"><span class="art" aria-hidden="true">${c.ic}</span><span><b>${esc(c.t)}</b><small>${SET[c.set].ic} ${SET[c.set].n}${["",". Smooth",". Run it again"][st(c.id)]}</small></span><span class="badge" aria-hidden="true">${["","⭐","🔁"][st(c.id)]}</span></button>`).join("")}`);
+  ${GROUPS.map(([g,ids])=>`<h3 class="grp">${g}</h3>${ids.map(id=>byId.get(id)).map(c=>`<button class="crow" data-a="open" data-id="${c.id}" type="button"><span class="art" aria-hidden="true">${c.ic}</span><span><b>${esc(c.t)}</b><small>${SET[c.set].ic} ${SET[c.set].n}${["",". Smooth",". Run it again"][st(c.id)]}</small></span><span class="badge" aria-hidden="true">${["","⭐","🔁"][st(c.id)]}</span></button>`).join("")}`).join("")}`);
   save();
 }
 function method(){
@@ -241,12 +246,26 @@ function tennessee(){
   <div class="card"><p class="kick">Second certificate, at the admitting hospital</p><p style="margin:0"><b>Yes, if</b> you're nationally certified as a PMHNP, you work in collaboration with a physician, and a physician completed the first one. If an MPA or psychologist did the first, a physician does the second.</p></div>
   <div class="card"><p class="kick">For the court hearing</p><p style="margin:0">You can complete one of the two certificates if the other is done by a physician who isn't your collaborating physician.</p></div>
   <h2>How long it lasts</h2><p class="line">After admission, a judge can order up to 5 days, not counting weekends and holidays, before a probable cause hearing.</p>
-  <h2>If a voluntary patient asks to leave</h2><p class="line">Once an adult asks in writing, the hospital has 12 hours to release them or start an emergency hold. They still have to meet all four parts.</p>
+  <h2>When status changes</h2>
+  <div class="card"><p class="kick">Voluntary needs real consent</p><p style="margin:0">Tennessee requires capacity to apply. Ask the patient to say in their own words where they're going, why, and that they can ask to leave. If they can't, a signature isn't enough. A health care agent or surrogate may be able to apply, so ask your hospital.</p></div>
+  <div class="card"><p class="kick">🤝 to 🔒 Voluntary to involuntary</p><p style="margin:0">They withdraw consent <b>and</b> meet all four parts today. Wanting to leave isn't enough by itself.</p></div>
+  <div class="card"><p class="kick">🔒 to 🤝 Involuntary to voluntary</p><p style="margin:0">They want help and can consent. Voluntary is less drastic, so the fourth part of the test no longer holds.</p></div>
+  <div class="card"><p class="kick">🔒 to 🏠 The hold is no longer needed</p><p style="margin:0">Reassess before transport. The state form lets the examining professional rescind the first certificate after a new exam.</p></div>
+  <div class="card"><p class="kick">A voluntary inpatient asks to leave</p><p style="margin:0">Once an adult asks in writing, the psychiatric hospital has 12 hours to release them or start an emergency hold.</p></div>
   <h2>Duty to warn and protect</h2>
   <div class="card"><p class="kick">It starts when</p>${li(["A patient tells you about a real threat to harm an identified person or a group, and","You judge, or should judge, that they're able and likely to do it"])}</div>
   <div class="card"><p class="kick">Then you must</p>${li(["Take reasonable care to warn or protect the person or group, and","Report it to local police. If the threat is general and not imminent, report it to 988 or local crisis services instead"])}<p class="muted" style="margin:8px 0 0;font-size:14.5px">Inpatient admission satisfies the duty to warn. Ask your hospital whether to still report. A nurse with a master's degree who works as a psychiatric nurse is covered by this law.</p></div>
   <h2>Statewide crisis line</h2><p class="line"><a href="tel:+18552747471" style="color:var(--accent);font-weight:700">855-274-7471</a> (855-CRISIS-1), any time. It also reaches mobile crisis.</p>
-  <p class="muted src">A study summary, not legal advice. It comes from the state's <a href="https://www.tn.gov/behavioral-health/mhsa-law/legal-forms/legal-forms/forms-for-involuntary-commitment.html" target="_blank" rel="noopener">certificate of need form and memo</a> (2024) and Tennessee Code Title 33 (${"33-3-206, 33-6-207, 33-6-403, 33-6-407, 33-6-413, 33-6-501"}), read in December 2026. Laws change, so confirm with your hospital's policy or legal team.</p>`);
+  <p class="muted src">A study summary, not legal advice. It comes from the state's <a href="https://www.tn.gov/behavioral-health/mhsa-law/legal-forms/legal-forms/forms-for-involuntary-commitment.html" target="_blank" rel="noopener">certificate of need form and memo</a> (2024) and Tennessee Code Title 33 (${"33-1-101, 33-3-206, 33-6-201, 33-6-207, 33-6-403, 33-6-407, 33-6-413, 33-6-501"}), read in December 2026. Laws change, so confirm with your hospital's policy or legal team.</p>`);
+}
+function withdrawal(){
+  document.body.classList.add("incase");
+  screen(`${topBar("Withdrawal")}<h1>What are they withdrawing from?</h1><p class="sub">First ask: is this the kind that can kill?</p>
+  ${WD.map(w=>`<div class="card"><p class="wdh"><span aria-hidden="true">${w.ic}</span>${esc(w.n)}${w.kill?"<em>⚠️ Can kill</em>":""}</p><dl class="wdr">${w.r.map(([a,b])=>`<div><dt>${esc(a)}</dt><dd>${esc(b)}</dd></div>`).join("")}</dl></div>`).join("")}
+  <h2>Saying it</h2><p class="line">“This looks like withdrawal. I don't know from what yet, so I'm treating it as sedative withdrawal, because that's the one that can kill.”</p>
+  <h2>If they're also suicidal</h2><p class="line">“I'll treat the withdrawal first, then ask about suicide again.” Keep suicide precautions on until you have.</p>
+  <h2>Buprenorphine in Tennessee</h2><p class="line">The state limits the settings where NPs can prescribe it for opioid use disorder. Ask your collaborating physician who writes it where you work.</p>
+  <p class="muted src">Study summary. Follow your hospital's withdrawal protocols for doses and monitoring.</p>`);
 }
 const conCard=c=>TN.con[c.id]?`<div class="card"><p class="kick">🔒 What goes on Tennessee's certificate of need</p>${TN.test.map(([b],i)=>`<p style="margin:${i?10:0}px 0 0"><b>${i+1}. ${esc(b)}.</b> ${esc(TN.con[c.id][i])}</p>`).join("")}</div>`:"";
 
@@ -347,7 +366,7 @@ function finale(){
   <button class="primary big" data-a="nextcase" type="button">Next patient</button><button class="big" data-a="again" type="button">🔁 Say it once more</button>`);
 }
 function setSt(id,v){prog[id]=v;save()}
-function nextCase(){const id=run?run.c.id:0,o=[...CASES.filter(c=>c.id>id),...CASES.filter(c=>c.id<id)];const n=o.find(c=>!st(c.id))||o.find(c=>st(c.id)===2)||o[Math.floor(Math.random()*o.length)];openCase(n.id)}
+function nextCase(){const k=run?ORDER.indexOf(run.c):-1,o=[...ORDER.slice(k+1),...ORDER.slice(0,Math.max(k,0))];const n=o.find(c=>!st(c.id))||o.find(c=>st(c.id)===2)||o[Math.floor(Math.random()*o.length)];openCase(n.id)}
 
 /* ---------- speed drill ---------- */
 const FSEC=20;
@@ -380,6 +399,7 @@ app.addEventListener("click",e=>{
   if(a==="open")return openCase(+t.dataset.id);
   if(a==="method")return method();
   if(a==="tn")return tennessee();
+  if(a==="wd")return withdrawal();
   if(a==="fast")return startFast();
   if(a==="present"){run.stage=1;return talk("one","“Go ahead. Who have we got?”",30)}
   if(a==="talk"){sfx.pick();$("ready").hidden=true;$("talk").hidden=false;$("said").focus();return startClock(run.aim)}
