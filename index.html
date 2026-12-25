@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#eff3f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111923" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Disposition">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<title>What's Your Disposition?</title>
+<style>
+:root{color-scheme:light dark;--bg:#eff3f7;--card:#fff;--text:#142338;--muted:#526579;--line:#d3dce5;--accent:#155a79;--onaccent:#fff;--soft:#e6f3f8;--good:#176f52;--bad:#ab413a;--okbg:#d8f3e5;--okfg:#145a3b;--badbg:#ffe0dd;--tipbg:#fff6d9;--tipline:#f0d27a;--ice:#dff1ff;--iceline:#8cc6ee;
+  --round:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#111923;--card:#1c2938;--text:#f1f5f9;--muted:#b0bfd0;--line:#435368;--accent:#90d7ee;--onaccent:#0d2230;--soft:#243d4e;--good:#8fe4bd;--bad:#ffb4ad;--okbg:#173f2c;--okfg:#a6ecc7;--badbg:#4a2323;--tipbg:#3a3214;--tipline:#7a6526;--ice:#17364b;--iceline:#3f7ea6}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,system-ui,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+main,.foot{max-width:620px;margin:0 auto;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+main{padding-top:max(14px,env(safe-area-inset-top));padding-bottom:36px}
+.foot{padding-bottom:max(28px,env(safe-area-inset-bottom))}
+[hidden]{display:none!important}
+button,textarea{font:inherit;color:var(--text)}
+button{font-size:15px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 12px;min-height:44px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);color:var(--onaccent);border-color:var(--accent);font-weight:750}
+.big{width:100%;min-height:54px;font-size:17px;border-radius:16px;margin-top:12px}
+.ghost{background:transparent;border-color:transparent;color:var(--accent);font-weight:700;padding:6px 8px}
+.muted{color:var(--muted)}
+.kick{margin:0 0 6px;font:800 13px/1.3 var(--round);color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;margin-top:12px;box-shadow:0 8px 24px #0000000a}
+h1{margin:4px 0 0;font:800 clamp(25px,7vw,33px)/1.12 var(--round);letter-spacing:-.02em}
+h2{font:800 20px/1.25 var(--round);margin:22px 0 0}
+.sub{margin:6px 0 0;color:var(--muted);font-size:15px}
+
+/* home */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mode{text-align:left;padding:14px;border-radius:18px;min-height:104px}
+.mode i{font-style:normal;font-size:28px;line-height:1;display:block}
+.mode b{display:block;font:800 16px/1.25 var(--round);margin-top:8px}
+.mode small{display:block;color:var(--muted);font-size:13.5px;line-height:1.35;margin-top:2px}
+.mode.wide{grid-column:1/-1;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;min-height:0}
+.mode.wide b{margin-top:0}
+.tnl{margin:0;padding-left:20px;font-size:16px;line-height:1.45}
+.tnl li{margin:6px 0}
+.src{font-size:13.5px}
+.src a{color:var(--accent)}
+.shape{font-size:17px;line-height:1.75}
+.shape b{padding:2px 7px;border-radius:7px;background:var(--soft);color:var(--accent);white-space:nowrap}
+.crow{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;width:100%;padding:9px 12px 9px 9px;margin-top:8px;text-align:left;border-radius:18px}
+.crow .art{display:grid;place-items:center;width:52px;height:52px;border-radius:13px;background:var(--soft);font-size:27px}
+.crow b{display:block;font:750 15.5px/1.25 var(--round)}
+.crow small{display:block;color:var(--muted);font-size:13px;line-height:1.35;margin-top:2px}
+.badge{font-size:19px;min-width:26px;text-align:center}
+.steps{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
+.steps li{display:grid;grid-template-columns:42px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px}
+.steps .n{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--dc);color:#fff;font:900 19px/1 var(--round)}
+.steps b{font:800 17px/1.25 var(--round)}
+.steps p{margin:3px 0 0;font-size:14.5px;line-height:1.4;color:var(--muted)}
+.steps .go{color:var(--text);font-weight:700}
+.line{margin:8px 0 0;padding:12px 14px;border-radius:14px;background:var(--soft);font-size:16px;line-height:1.5}
+
+/* case */
+.top{display:flex;align-items:center;gap:6px;margin:-4px 0 8px}
+.top .pos{flex:1;text-align:center;font:750 13px/1.2 var(--round);color:var(--muted)}
+.prog{display:grid;grid-auto-flow:column;gap:5px;margin:0 0 12px}
+.prog span{height:5px;border-radius:3px;background:var(--line)}
+.prog span.on{background:var(--accent)}
+.shot{width:100%;max-height:38vh;object-fit:cover;object-position:50% 25%;border-radius:20px;display:block;margin-bottom:12px}
+.say{display:grid;grid-template-columns:52px 1fr;gap:10px;align-items:start}
+.face{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--soft);font-size:30px}
+.bub{position:relative;background:var(--card);border:1px solid var(--line);border-radius:6px 20px 20px 20px;padding:12px 15px}
+.bub small{display:block;color:var(--muted);font:700 13px/1.3 var(--round);margin-bottom:2px}
+.bub p{margin:0;font:750 20px/1.32 var(--round)}
+.bub.call p{font-size:17px;font-weight:650}
+.rows{display:grid;gap:11px}
+.row{display:grid;grid-template-columns:26px 1fr;gap:8px;font-size:16px;line-height:1.45}
+.row b{display:block;font:800 13px/1.4 var(--round);color:var(--muted)}
+details.peek{margin-top:12px;border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px}
+details.peek summary{cursor:pointer;padding:12px 0;font:700 14.5px/1.3 var(--round);color:var(--accent)}
+details.peek[open]{padding-bottom:14px}
+
+/* talking */
+.talk{margin-top:14px}
+.clock{display:grid;place-items:center;width:128px;height:128px;margin:16px auto 6px;border-radius:50%;background:conic-gradient(var(--cc,var(--accent)) var(--p,0%),var(--line) 0);position:relative}
+.clock::before{content:"";position:absolute;inset:9px;border-radius:50%;background:var(--bg)}
+.clock span{position:relative;font:800 36px/1 var(--round);font-variant-numeric:tabular-nums}
+.clock.over{--cc:#d08a1e}
+.aim{text-align:center;margin:0 0 10px;font-size:14px;color:var(--muted)}
+textarea{width:100%;min-height:96px;font-size:17px;line-height:1.45;padding:12px 13px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);resize:vertical;-webkit-appearance:none;appearance:none}
+textarea:focus{border-color:var(--accent);outline:none}
+.tip{margin:6px 2px 0;font-size:13.5px;line-height:1.4;color:var(--muted)}
+.icebtn{width:100%;margin-top:10px;background:var(--ice);border-color:var(--iceline);font-weight:750}
+.ice{margin-top:10px;background:var(--ice);border:1px solid var(--iceline);border-radius:16px;padding:12px 14px;font-size:16px;line-height:1.5}
+.ice p{margin:0 0 6px}
+.ice ul{margin:0;padding-left:20px}
+.ice li{margin:4px 0}
+
+/* picking */
+.picks{display:grid;gap:8px;margin-top:12px}
+.pick{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;text-align:left;border-radius:16px;padding:10px 12px;min-height:62px;border-width:1.5px}
+.pick i{font-style:normal;font-size:25px;text-align:center}
+.pick b{display:block;font:800 16.5px/1.25 var(--round)}
+.pick small{color:var(--muted);font-size:13.5px}
+
+/* feedback */
+.verdict{border-radius:18px;padding:13px 15px;margin-top:4px;font-size:15.5px;line-height:1.45}
+.verdict b{display:block;font:800 19px/1.3 var(--round)}
+.verdict.y{background:var(--okbg);color:var(--okfg)}
+.verdict.k{background:var(--tipbg);border:1px solid var(--tipline)}
+.verdict.n{background:var(--badbg)}
+.you{margin:0;font-size:16px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.part{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:start;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:11px 0;font-size:16.5px;line-height:1.42}
+.part:first-of-type{border-top:0}
+.part .bx{display:grid;place-items:center;width:28px;height:28px;border:2px solid var(--line);border-radius:9px;font:900 16px/1 var(--round);color:transparent;margin-top:2px}
+.part[aria-pressed=true] .bx{background:var(--good);border-color:var(--good);color:var(--card)}
+.part small{display:block;font:800 13px/1.4 var(--round);color:var(--muted)}
+.whole{margin:0;font-size:18px;line-height:1.5;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.two button{font-weight:750;min-height:52px;border-radius:14px}
+.nos{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:15.5px;line-height:1.42}
+.nos li{display:grid;grid-template-columns:26px 1fr;gap:8px}
+.pearl{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--tipbg);border:1px solid var(--tipline);font-weight:650;line-height:1.45}
+
+/* speed drill */
+.fbar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:0 0 12px}
+.fbar span{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
+.stem{margin:0;font-size:19px;line-height:1.45;font-weight:600}
+.pick.yes{border-color:var(--good);background:var(--okbg)}
+.pick.no{border-color:var(--bad);background:var(--badbg)}
+.toast{position:fixed;left:50%;top:max(12px,env(safe-area-inset-top));transform:translate(-50%,-12px);max-width:min(92vw,440px);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;line-height:1.4;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:70}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.foot{border-top:1px solid var(--line);margin-top:20px;padding-top:12px;font-size:13.5px}
+.foot button{width:100%;margin-top:8px}
+.danger{color:var(--bad)}
+body.incase .foot{display:none}
+.brainpop{position:fixed;left:50%;top:0;z-index:60;width:136px;height:160px;margin-left:-68px;pointer-events:none;opacity:0;background:url(brain.webp?v=2) 0 0/600% 500% no-repeat;filter:drop-shadow(0 8px 12px rgba(0,0,0,.18))}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<footer class="foot" id="foot">
+  <p class="muted">All patients are made up. Never type or dictate real patient details here: your phone's dictation may send audio to Apple.</p>
+  <p class="muted">For practice only. Hold and duty-to-warn rules here are for Tennessee. Your hospital's policy comes first, and the final disposition belongs to your team and attending.</p>
+  <p class="muted" id="saveStatus"></p>
+  <button id="refreshApp" type="button">🔄 Refresh to get the latest version</button>
+  <button id="reset" class="danger" type="button">Clear saved progress</button>
+  <p class="muted">Patient pictures are AI-generated (Grok).</p>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<script src="cases.js?v=2"></script>
+<script>
+'use strict';
+/* ---------- storage: cookie first, localStorage copy ---------- */
+const PATH=location.pathname.replace(/[^/]*$/,"")||"/",CK="dispo_progress",LK="dispo-progress-v1",SK="dispo_sound";
+const $=id=>document.getElementById(id),app=$("app");
+function cookieAttrs(a){return "; Max-Age="+a+"; Path="+PATH+"; SameSite=Lax"+(location.protocol==="https:"?"; Secure":"")}
+function getCookie(n){const m=document.cookie.match(new RegExp("(?:^|; )"+n+"=([^;]*)"));return m?decodeURIComponent(m[1]):null}
+function setCookie(n,v){try{document.cookie=n+"="+encodeURIComponent(v)+cookieAttrs(34560000);return getCookie(n)===v}catch(e){return false}}
+function delCookie(n){try{document.cookie=n+"="+cookieAttrs(0)}catch(e){}}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}}
+/* per case id: 0 new, 1 smooth, 2 run it again */
+let prog={},best=0,soundOn=true;
+const st=id=>prog[id]||0,byId=new Map(CASES.map(c=>[c.id,c])),MAXID=Math.max(...CASES.map(c=>c.id));
+function encode(){let s="";for(let i=1;i<=MAXID;i++)s+=st(i);return "d1."+s+"."+best}
+function decode(t){const m=String(t||"").match(/^d1\.([0-2]*)\.(\d+)$/);if(!m)return false;prog={};[...m[1]].forEach((c,i)=>{if(+c)prog[i+1]=+c});best=Math.min(+m[2],FAST.length);return true}
+function save(){const c=encode(),a=setCookie(CK,c),b=lsSet(LK,c);$("saveStatus").textContent=a||b?"✓ Progress is saved on this device. What you say or type is not saved.":"⚠︎ This browser is blocking storage, so progress won't be kept."}
+decode(getCookie(CK))||decode(lsGet(LK));if((getCookie(SK)??lsGet(SK))==="0")soundOn=false;
+
+/* ---------- sound and brain buddy ---------- */
+let actx=null;
+function ac(){if(!soundOn)return null;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==="suspended")actx.resume()}catch(e){return null}return actx}
+function tone(f,at,d,ty,v,f2){const a=ac();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();o.type=ty;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}
+const sfx={pick:()=>tone(540,0,.07,"triangle",.07,720),good:()=>{tone(784,0,.15,"sine",.14);tone(1175,.11,.3,"sine",.14)},no:()=>{tone(330,0,.16,"triangle",.07,262);tone(247,.14,.28,"triangle",.07,208)},win:()=>[523,659,784,1047].forEach((f,k)=>tone(f,k*.09,.32,"sine",.12))};
+const reduced=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+let bp=null,bt=0;
+function brainPop(row){
+  if(!bp){bp=document.createElement("div");bp.className="brainpop";bp.setAttribute("aria-hidden","true");document.body.append(bp)}
+  clearTimeout(bt);bp.getAnimations().forEach(a=>a.cancel());
+  const y=Math.round(innerHeight*.2),up="translateY(-190px) scale(.85)",at=`translateY(${y}px)`,seq=reduced()?[5]:[0,1,2,3,4,5,4,5,3,4,5,5];let i=0;
+  const show=()=>bp.style.backgroundPosition=`${seq[i]*20}% ${row*25}%`;show();
+  const leave=()=>bp.animate([{transform:at,opacity:1},{transform:up,opacity:0}],{duration:400,fill:"forwards"});
+  const tick=()=>{if(++i<seq.length){show();bt=setTimeout(tick,115)}else leave()};
+  bp.animate([{transform:up,opacity:0},{transform:at,opacity:1}],{duration:420,easing:"ease-out",fill:"forwards"});bt=setTimeout(tick,reduced()?900:260)}
+
+/* ---------- helpers ---------- */
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let tt=0;function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2600)}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const dn=(k,set)=>set==="CL"?DISPO[k].cl:DISPO[k].n;
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+function topBar(label){return `<div class="top"><button class="ghost" data-a="home" type="button">‹ Home</button><span class="pos">${label}</span><button class="ghost" data-a="snd" type="button" aria-label="Sound">${soundOn?"🔊":"🔇"}</button></div>`}
+function screen(html){stopClock();app.innerHTML=html;scrollTo(0,0)}
+function chartHTML(c){return `<div class="rows">${c.chart.map(([i,l,t])=>`<div class="row"><span aria-hidden="true">${i}</span><span><b>${esc(l)}</b>${esc(t)}</span></div>`).join("")}</div>`}
+const attending=(q,who)=>`<div class="say"><span class="face" aria-hidden="true">👩‍⚕️</span><div class="bub"><small>${who||"Your attending"}</small><p>${q}</p></div></div>`;
+
+/* ---------- home and method ---------- */
+let run=null,fast=null;
+function home(){
+  run=null;fast=null;document.body.classList.remove("incase");
+  const smooth=CASES.filter(c=>st(c.id)===1).length,next=CASES.find(c=>!st(c.id))||CASES.find(c=>st(c.id)===2);
+  screen(`<h1>“So, what's your disposition?”</h1>
+  <p class="sub">Practice the answer out loud until it comes on its own.</p>
+  <button class="primary big" data-a="open" data-id="${(next||CASES[Math.floor(Math.random()*CASES.length)]).id}" type="button">▶︎ ${next?(Object.keys(prog).length?"Next patient":"See your first patient"):"Run a random patient"}</button>
+  <div class="modes">
+    <button class="mode" data-a="method" type="button"><i aria-hidden="true">🧭</i><b>How to decide</b><small>4 questions that get you to an answer</small></button>
+    <button class="mode" data-a="fast" type="button"><i aria-hidden="true">⚡</i><b>Speed drill</b><small>${FAST.length} quick calls${best?`. Best: ${best}`:", 20 seconds each"}</small></button>
+    <button class="mode wide" data-a="tn" type="button"><i aria-hidden="true">🔒</i><span><b>Tennessee holds</b><small>The four-part test, and what you can sign</small></span></button>
+  </div>
+  <div class="card"><p class="kick">The sentence to memorize</p><p class="shape" style="margin:0">My disposition is <b>what</b>, because <b>why</b>. The main risk is <b>risk</b>, and what makes it safe is <b>plan</b>.</p></div>
+  <h2>Patients</h2><p class="sub">${smooth} of ${CASES.length} smooth</p>
+  ${CASES.map(c=>`<button class="crow" data-a="open" data-id="${c.id}" type="button"><span class="art" aria-hidden="true">${c.ic}</span><span><b>${esc(c.t)}</b><small>${SET[c.set].ic} ${SET[c.set].n}${["",". Smooth",". Run it again"][st(c.id)]}</small></span><span class="badge" aria-hidden="true">${["","⭐","🔁"][st(c.id)]}</span></button>`).join("")}`);
+  save();
+}
+function method(){
+  document.body.classList.add("incase");
+  screen(`${topBar("How to decide")}<h1>Ask these in order</h1><p class="sub">Stop at the first yes. That's your disposition.</p>
+  <ol class="steps">${STEPS.map((s,i)=>`<li style="--dc:${DISPO[s.k].c}"><span class="n">${i+1}</span><div><b>${esc(s.q)}</b><p>${esc(s.d)}</p><p class="go">${DISPO[s.k].ic} ${esc(s.go)}</p></div></li>`).join("")}</ol>
+  <h2>Then say it</h2><p class="line">My disposition is ___, because ___. The main risk is ___, and what makes it safe is ___.</p>
+  <h2>When you still aren't sure</h2>
+  <p class="line">“I'm leaning toward ___. Before I commit, I need ___.”</p>
+  <p class="line">“For now, observe. I'm waiting for ___, and I'll reassess at ___.”</p>
+  <p class="sub">Both are real answers. Attendings want to hear your thinking and your next step, even when it isn't final.</p>
+  <h2>When they push back</h2>
+  <p class="line">“That's the risk I weighed most. What tipped me was ___. I'd change my mind if ___.”</p>
+  <button class="primary big" data-a="fast" type="button">⚡ Try the speed drill</button><button class="big" data-a="tn" type="button">🔒 Tennessee holds</button>`);
+}
+function tennessee(){
+  document.body.classList.add("incase");
+  const li=a=>`<ul class="tnl">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  screen(`${topBar("Tennessee holds")}<h1>Can we hold this patient?</h1><p class="sub">An emergency hold needs all four. You may hear it called a “6-404.”</p>
+  <ol class="steps">${TN.test.map(([b,d],i)=>`<li style="--dc:${DISPO.inv.c}"><span class="n">${i+1}</span><div><b>${esc(b)}</b><p>${esc(d)}</p></div></li>`).join("")}</ol>
+  <div class="card"><p class="kick">Serious harm: at least one of these</p>${li(TN.harm.map(esc))}</div>
+  <h2>What you can sign as a PMHNP</h2>
+  <div class="card"><p class="kick">First certificate of need</p><p style="margin:0"><b>Usually not you.</b> It's done by a mandatory pre-screening agent (MPA), a professional the state designates. If none is available within 2 hours, a physician or a health service provider psychologist can do it after consulting the crisis team. You can do it only if the state has designated you an MPA.</p></div>
+  <div class="card"><p class="kick">Second certificate, at the admitting hospital</p><p style="margin:0"><b>Yes, if</b> you're nationally certified as a PMHNP, you work in collaboration with a physician, and a physician completed the first one. If an MPA or psychologist did the first, a physician does the second.</p></div>
+  <div class="card"><p class="kick">For the court hearing</p><p style="margin:0">You can complete one of the two certificates if the other is done by a physician who isn't your collaborating physician.</p></div>
+  <h2>How long it lasts</h2><p class="line">After admission, a judge can order up to 5 days, not counting weekends and holidays, before a probable cause hearing.</p>
+  <h2>If a voluntary patient asks to leave</h2><p class="line">Once an adult asks in writing, the hospital has 12 hours to release them or start an emergency hold. They still have to meet all four parts.</p>
+  <h2>Duty to warn and protect</h2>
+  <div class="card"><p class="kick">It starts when</p>${li(["A patient tells you about a real threat to harm an identified person or a group, and","You judge, or should judge, that they're able and likely to do it"])}</div>
+  <div class="card"><p class="kick">Then you must</p>${li(["Take reasonable care to warn or protect the person or group, and","Report it to local police. If the threat is general and not imminent, report it to 988 or local crisis services instead"])}<p class="muted" style="margin:8px 0 0;font-size:14.5px">Inpatient admission satisfies the duty to warn. Ask your hospital whether to still report. A nurse with a master's degree who works as a psychiatric nurse is covered by this law.</p></div>
+  <h2>Statewide crisis line</h2><p class="line"><a href="tel:+18552747471" style="color:var(--accent);font-weight:700">855-274-7471</a> (855-CRISIS-1), any time. It also reaches mobile crisis.</p>
+  <p class="muted src">A study summary, not legal advice. It comes from the state's <a href="https://www.tn.gov/behavioral-health/mhsa-law/legal-forms/legal-forms/forms-for-involuntary-commitment.html" target="_blank" rel="noopener">certificate of need form and memo</a> (2024) and Tennessee Code Title 33 (${"33-3-206, 33-6-207, 33-6-403, 33-6-407, 33-6-413, 33-6-501"}), read in December 2026. Laws change, so confirm with your hospital's policy or legal team.</p>`);
+}
+const conCard=c=>TN.con[c.id]?`<div class="card"><p class="kick">🔒 What goes on Tennessee's certificate of need</p>${TN.test.map(([b],i)=>`<p style="margin:${i?10:0}px 0 0"><b>${i+1}. ${esc(b)}.</b> ${esc(TN.con[c.id][i])}</p>`).join("")}</div>`:"";
+
+/* ---------- talking step: clock + text box + rescue ---------- */
+let ck=null;
+function stopClock(){if(ck){clearInterval(ck.iv);ck=null}}
+function startClock(aim){
+  stopClock();ck={t0:Date.now(),aim,iv:0};const el=$("clock"),s=el.querySelector("span");
+  const f=()=>{if(!ck)return;const t=(Date.now()-ck.t0)/1000;s.textContent=Math.floor(t);el.style.setProperty("--p",Math.min(100,t/aim*100)+"%");el.classList.toggle("over",t>aim)};
+  f();ck.iv=setInterval(f,200)}
+const ICE={
+ one:`<p><b>Breathe. Finish these four:</b></p><ul><li>This is a ___-year-old with ___</li><li>who's here because ___</li><li>What stands out is ___</li><li>For safety, ___</li></ul>`,
+ dispo:`<p><b>Breathe. Take the first yes:</b></p><ul>${STEPS.map(s=>`<li>${esc(s.q)} ${DISPO[s.k].ic}</li>`).join("")}</ul><p style="margin-top:8px">Then: “My disposition is ___, because ___.”</p>`,
+ push:`<p><b>Breathe. Start with:</b></p><ul><li>“That's the risk I weighed most.”</li><li>“What tipped me was ___.”</li><li>“I'd change my mind if ___.”</li></ul>`};
+function talk(kind,q,aim,pre){
+  const c=run.c;
+  screen(`${topBar(`${SET[c.set].ic} ${esc(c.t)}`)}${progBar()}${pre||""}${attending(q)}
+  <div id="ready"><button class="primary big" data-a="talk" type="button">🎤 Start talking</button></div>
+  <div class="talk" id="talk" hidden>
+    <div class="clock" id="clock"><span>0</span></div><p class="aim">Aim for ${aim} seconds or less</p>
+    <textarea id="said" aria-label="What you said" placeholder="Tap the mic on your keyboard and talk, or just say it out loud."></textarea>
+    <button class="primary big" data-a="done" type="button">I've said it</button>
+    <button class="icebtn" data-a="ice" type="button">🧊 I'm frozen. Give me a start.</button><div class="ice" id="ice" hidden>${ICE[kind]}</div>
+  </div>
+  <details class="peek"><summary>Peek at the chart</summary>${chartHTML(c)}</details>`);
+  run.kind=kind;run.aim=aim;
+}
+const TOTAL=5;
+function progBar(){return `<div class="prog" aria-hidden="true">${Array.from({length:TOTAL},(_,i)=>`<span class="${i<=run.stage?"on":""}"></span>`).join("")}</div>`}
+function saidCard(){const w=run.said?run.said.split(/\s+/).length:0,s=run.secs;
+  return `<div class="card"><p class="kick">You, in ${s} second${s===1?"":"s"}${w?`, ${w} words`:""}${s>run.aim+10?". Try to trim it":""}</p><p class="you">${run.said?esc(run.said):"<span class=\"muted\">Said out loud, nothing typed.</span>"}</p></div>`}
+function partsCard(parts,title){return `<div class="card"><p class="kick">${title} Tap each part you covered.</p>${parts.map(([l,t],i)=>`<button class="part" type="button" data-a="part" aria-pressed="false"><span class="bx" aria-hidden="true">✓</span><span><small>${esc(l)}</small>${esc(cap(t))}</span></button>`).join("")}</div>`}
+
+/* ---------- a case ---------- */
+function openCase(id){
+  const c=byId.get(id);run={c,stage:0,froze:0,pick:null,parts:0,of:0,weak:0,said:"",secs:0};
+  document.body.classList.add("incase");
+  screen(`${topBar(`${SET[c.set].ic} ${SET[c.set].n}`)}${progBar()}
+  ${c.img?`<img class="shot" src="${c.img}" alt="Your patient">`:""}
+  <div class="say"><span class="face" aria-hidden="true">📟</span><div class="bub call"><small>${c.set==="ED"?"The ED is calling":"The floor is calling"}</small><p>${esc(c.call)}</p></div></div>
+  <div class="card">${chartHTML(c)}</div>
+  <button class="primary big" data-a="present" type="button">I'm ready to present</button>`);
+}
+function next(){
+  const c=run.c;
+  switch(run.next){
+   case "dispo":run.stage=2;return talk("dispo","“OK. So, what's your disposition?”",20);
+   case "p0":run.stage=3;return talk("push",esc(c.push[0][0]),20);
+   case "p1":return talk("push",esc(c.push[1][0]),20);
+   case "wrap":return wrap();
+  }}
+function finishTalk(){
+  run.said=$("said").value.trim();run.secs=Math.max(1,Math.round((Date.now()-ck.t0)/1000));stopClock();
+  if(run.again){run.again=false;return finale()}
+  const c=run.c;
+  if(run.kind==="one"){
+    run.stage=1;run.next="dispo";
+    screen(`${topBar("Your one-liner")}${progBar()}${saidCard()}${partsCard(c.one,"A strong one-liner.")}
+    <div class="card"><p class="kick">How it sounds</p><p class="whole">“${esc(SAY[c.id][0])}”</p></div>
+    <button class="primary big" data-a="next" type="button">Keep going</button>`);
+  }else if(run.kind==="dispo"){
+    screen(`${topBar("Your disposition")}${progBar()}${attending("Which one did you say?")}
+    <div class="picks">${SET[c.set].o.map(k=>`<button class="pick" type="button" data-a="pick" data-k="${k}"><i aria-hidden="true">${DISPO[k].ic}</i><span><b>${dn(k,c.set)}</b><small>${c.set==="CL"&&k==="dc"?"No psychiatric hold or admission":DISPO[k].s}</small></span></button>`).join("")}</div>`);
+  }else{
+    const i=run.next==="p1"?1:0,[q,a]=c.push[i];run.next=i?"wrap":"p1";run.stage=i?4:3;
+    screen(`${topBar("Pushback")}${progBar()}${attending(esc(q))}${saidCard()}
+    <div class="card"><p class="kick">A strong answer</p><p class="whole" style="font-size:17px;font-weight:500">${esc(a)}</p></div>
+    <p class="sub">How was yours?</p><div class="two"><button type="button" data-a="rate" data-v="0">🔁 Needs work</button><button type="button" class="primary" data-a="rate" data-v="1">👍 Held up</button></div>`);
+  }}
+function picked(k){
+  const c=run.c;run.pick=k;const ok=k===c.ans,also=!ok&&c.also&&c.also[k];run.right=ok||!!also;run.exact=ok;
+  const no=(c.no.find(n=>n[0]===k)||[])[1]||"";
+  ok?sfx.good():also?sfx.pick():sfx.no();run.next="p0";run.stage=3;
+  screen(`${topBar("Your disposition")}${progBar()}
+  <div class="verdict ${ok?"y":also?"k":"n"}"><b>${ok?"✓ ":also?"👌 Defensible: ":"Not this one: "}${esc(dn(k,c.set))}</b>${ok?"That's the call.":esc(also||no)}</div>
+  ${ok?"":`<div class="verdict y" style="margin-top:8px"><b>${DISPO[c.ans].ic} ${esc(dn(c.ans,c.set))}</b>is the strongest call here.</div>`}
+  ${saidCard()}${partsCard(c.dispo,"A strong answer.")}
+  <div class="card"><p class="kick">How it sounds</p><p class="whole">“${esc(SAY[c.id][1])}”</p></div>
+  <button class="primary big" data-a="next" type="button">Your attending has a question</button>`);
+}
+function wrap(){
+  const c=run.c;run.stage=4;const smooth=run.exact&&!run.froze&&!run.weak;
+  setSt(c.id,smooth?1:2);run.smooth=smooth;
+  if(smooth){sfx.win();brainPop(2)}else brainPop(3);
+  const why=[!run.exact&&(run.right?"you picked the second-best disposition":"the disposition was different"),run.froze&&"you used a starter",run.weak&&"a pushback answer needs work"].filter(Boolean);
+  screen(`${topBar("Wrap-up")}${progBar()}
+  <div class="verdict ${smooth?"y":"k"}"><b>${smooth?"⭐ Smooth from start to finish":"🔁 Worth one more run"}</b>${smooth?"You made the call and defended it without a starter.":esc(cap(why.join(", and "))+".")}</div>
+  <div class="card"><p class="kick">Why not the others?</p><ul class="nos">${c.no.map(([k,t])=>`<li><span aria-hidden="true">${DISPO[k].ic}</span><span><b>${esc(dn(k,c.set))}.</b> ${esc(t)}</span></li>`).join("")}</ul></div>
+  ${conCard(c)}<div class="card"><p class="kick">What would change your mind</p><p style="margin:0">${esc(c.flip)}</p></div>
+  <div class="pearl">💡 ${esc(c.pearl)}</div>
+  <button class="primary big" data-a="again" type="button">🎤 Now say it all in one go</button>
+  <button class="big" data-a="nextcase" type="button">Next patient</button>`);
+}
+function finale(){
+  const c=run.c;brainPop(Math.floor(Math.random()*3));sfx.good();
+  screen(`${topBar("The whole thing")}${saidCard()}
+  <div class="card"><p class="kick">The full presentation</p><p class="whole">“${esc(SAY[c.id][0])}”</p><p class="whole" style="margin-top:12px">“${esc(SAY[c.id][1])}”</p></div>
+  <button class="primary big" data-a="nextcase" type="button">Next patient</button><button class="big" data-a="again" type="button">🔁 Say it once more</button>`);
+}
+function setSt(id,v){prog[id]=v;save()}
+function nextCase(){const id=run?run.c.id:0,o=[...CASES.filter(c=>c.id>id),...CASES.filter(c=>c.id<id)];const n=o.find(c=>!st(c.id))||o.find(c=>st(c.id)===2)||o[Math.floor(Math.random()*o.length)];openCase(n.id)}
+
+/* ---------- speed drill ---------- */
+const FSEC=20;
+function startFast(){document.body.classList.add("incase");fast={q:shuffle(FAST),i:0,ok:0,miss:[]};fastQ()}
+function fastQ(){
+  const f=fast,q=f.q[f.i];f.open=true;
+  screen(`${topBar(`⚡ ${f.i+1} of ${f.q.length}`)}<div class="fbar"><span id="fb"></span></div>
+  <div class="card" style="margin-top:0"><p class="stem">${esc(q.s)}</p></div>
+  <div class="picks" id="fp">${SET.ED.o.map(k=>`<button class="pick" type="button" data-a="fpick" data-k="${k}"><i aria-hidden="true">${DISPO[k].ic}</i><span><b>${DISPO[k].n}</b></span></button>`).join("")}</div><div id="fr"></div>`);
+  const t0=Date.now();ck={t0,iv:setInterval(()=>{const p=1-(Date.now()-t0)/1000/FSEC,b=$("fb");if(b)b.style.transform=`scaleX(${Math.max(0,p)})`;if(p<=0)fpick(null)},100)};
+}
+function fpick(k){
+  const f=fast;if(!f||!f.open)return;f.open=false;stopClock();const q=f.q[f.i],ok=k===q.a;
+  if(ok){f.ok++;sfx.good()}else{f.miss.push(q);sfx.no()}
+  document.querySelectorAll("#fp .pick").forEach(b=>{b.disabled=true;if(b.dataset.k===q.a)b.classList.add("yes");else if(b.dataset.k===k)b.classList.add("no");else b.hidden=true});
+  $("fr").innerHTML=`<div class="card"><p class="kick">${ok?"✓ That's the call.":k?"Not this one.":"⏰ Time. Commit faster next round."} Say this out loud:</p><p class="whole">“${esc(q.say)}”</p></div><button class="primary big" data-a="fnext" type="button">${f.i+1<f.q.length?"Next":"See how you did"}</button>`;
+}
+function fastEnd(){
+  const f=fast;const rec=f.ok>best;if(rec)best=f.ok;save();f.ok>=f.q.length*.8?(brainPop(2),sfx.win()):brainPop(0);
+  screen(`${topBar("⚡ Speed drill")}<h1>${f.ok} of ${f.q.length}</h1><p class="sub">${rec?"That's your best yet.":`Your best is ${best}.`}</p>
+  ${f.miss.length?`<h2>Say these again</h2>${f.miss.map(q=>`<div class="card"><p class="muted" style="margin:0 0 8px">${esc(q.s)}</p><p class="whole" style="font-size:17px">${DISPO[q.a].ic} “${esc(q.say)}”</p></div>`).join("")}`:""}
+  <button class="primary big" data-a="fast" type="button">Go again</button><button class="big" data-a="home" type="button">Back to patients</button>`);
+}
+
+/* ---------- events ---------- */
+app.addEventListener("click",e=>{
+  const t=e.target.closest("[data-a]");if(!t)return;const a=t.dataset.a;
+  if(a==="home")return home();
+  if(a==="snd"){soundOn=!soundOn;setCookie(SK,soundOn?"1":"0");lsSet(SK,soundOn?"1":"0");t.textContent=soundOn?"🔊":"🔇";return}
+  if(a==="open")return openCase(+t.dataset.id);
+  if(a==="method")return method();
+  if(a==="tn")return tennessee();
+  if(a==="fast")return startFast();
+  if(a==="present"){run.stage=1;return talk("one","“Go ahead. Who have we got?”",30)}
+  if(a==="talk"){sfx.pick();$("ready").hidden=true;$("talk").hidden=false;$("said").focus();return startClock(run.aim)}
+  if(a==="ice"){if(!run.again)run.froze++;$("ice").hidden=false;t.hidden=true;return}
+  if(a==="done")return finishTalk();
+  if(a==="part"){t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")==="true"?"false":"true");return sfx.pick()}
+  if(a==="next")return next();
+  if(a==="pick")return picked(t.dataset.k);
+  if(a==="rate"){if(t.dataset.v==="0")run.weak++;return next()}
+  if(a==="again"){run.again=true;return talk("dispo","“Last time. Who is this, and what's your disposition?”",45)}
+  if(a==="nextcase")return nextCase();
+  if(a==="fpick")return fpick(t.dataset.k);
+  if(a==="fnext"){fast.i++;return fast.i<fast.q.length?fastQ():fastEnd()}
+});
+$("reset").onclick=()=>{if(!confirm("Clear your saved progress on this device? This can't be undone."))return;prog={};best=0;delCookie(CK);try{localStorage.removeItem(LK)}catch(e){}home();toast("Progress cleared.")};
+$("refreshApp").onclick=()=>location.replace(location.pathname+"?r="+Date.now());
+home();
+</script>
+</body>
+</html>
