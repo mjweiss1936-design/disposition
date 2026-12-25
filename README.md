@@ -3,6 +3,7 @@
 Practice presenting fictional ED and C/L psychiatry patients out loud: one-liner, disposition, then two attending pushback questions.
 
 - `cases.js`: 22 cases, spoken model answers (`SAY`), 20 speed-drill stems, the 4-question method, Tennessee hold rules (`TN`) and a withdrawal guide (`WD`). Keep case ids stable, because saved progress uses them.
+- `algos.js`: quick disposition algorithms. Questions go in order, and the first yes is the answer.
 - `index.html`: the app. No build step.
 
 For practice only. All patients are fictional. Hold rules are a study summary for Tennessee (state form MH-5542, Summer 2024, and Title 33), not legal advice.

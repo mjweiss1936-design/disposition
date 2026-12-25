@@ -9,7 +9,7 @@
    ====================================================================== */
 const DISPO={
  med:{ic:"🩺",n:"Medical admission",cl:"Stay on the medical floor",s:"Medicine is primary, C/L follows",c:"#2a6fb0"},
- obs:{ic:"⏳",n:"Observe and reassess",cl:"Observe and reassess",s:"Overnight, observation or crisis unit",c:"#b7791f"},
+ obs:{ic:"⏳",n:"Observe and reassess",cl:"Observe and reassess",s:"Overnight in the ED or observation",c:"#b7791f"},
  vol:{ic:"🤝",n:"Inpatient psych, voluntary",cl:"Inpatient psych, voluntary",s:"They agree and can consent",c:"#7b4bb7"},
  inv:{ic:"🔒",n:"Inpatient psych, involuntary",cl:"Inpatient psych, involuntary",s:"They refuse and meet hold criteria",c:"#b8392f"},
  dc:{ic:"🏠",n:"Discharge with a plan",cl:"Psychiatrically cleared",s:"Safety plan and follow-up",c:"#1f8a5b"}};
@@ -246,7 +246,7 @@ const STEPS=[
  {k:"med",q:"Could this be medical?",d:"Confusion, fever, abnormal vitals, overdose or withdrawal",go:"Medical admission"},
  {k:"obs",q:"Will hours change the picture?",d:"Drunk, high, exhausted, or waiting on collateral",go:"Observe and reassess"},
  {k:"inv",q:"Is there danger a home plan can't hold?",d:"Intent, a plan, an attempt, commands, or can't meet basic needs",go:"Inpatient. Agrees and can consent: voluntary. Refuses and meets Tennessee's criteria: involuntary"},
- {k:"dc",q:"None of those?",d:"Risk at baseline, and a specific plan for tonight and tomorrow",go:"Discharge with a plan"}];
+ {k:"dc",q:"None of those?",d:"Risk at baseline, and a specific plan for tonight and tomorrow",go:"Discharge with a plan. Willing, but needs a few days: crisis unit (CSU)"}];
 
 /* ---------- MODEL ANSWERS AS SPOKEN: id → [one-liner, disposition]. Written to be said aloud, so keep them natural. ---------- */
 const SAY={

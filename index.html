@@ -42,6 +42,22 @@ h2{font:800 20px/1.25 var(--round);margin:22px 0 0}
 .mode i{font-style:normal;font-size:28px;line-height:1;display:block}
 .mode b{display:block;font:800 16px/1.25 var(--round);margin-top:8px}
 .mode small{display:block;color:var(--muted);font-size:13.5px;line-height:1.35;margin-top:2px}
+.mode.wide{grid-column:1/-1;display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;min-height:0;border-color:var(--accent);border-width:1.5px}
+.mode.wide b{margin-top:0}
+.adm{border-left:6px solid var(--dc)}
+.adm h3{margin:0 0 6px;font:800 18px/1.25 var(--round)}
+.stepq{border:1px solid var(--line);background:var(--card);border-radius:18px;padding:14px;margin-top:10px}
+.stepq h3{margin:0;font:800 18px/1.3 var(--round)}
+.stepq p{margin:4px 0 0;font-size:15px;line-height:1.42;color:var(--muted)}
+.stepq.done{padding:10px 14px;opacity:.72}
+.stepq.done h3{font-size:15px}
+.stepq.done p,.stepq.done .two{display:none}
+.stepq .was{display:none;font:800 13px/1.4 var(--round);color:var(--muted)}
+.stepq.done .was{display:block}
+.res{border:2px solid var(--dc);background:var(--card);border-radius:18px;padding:14px 16px;margin-top:10px}
+.res h3{margin:0 0 8px;font:800 21px/1.25 var(--round)}
+.res p{margin:8px 0 0;font-size:16px;line-height:1.45}
+.res .q{font-size:17px;font-weight:600}
 .grp{font:800 15px/1.3 var(--round);color:var(--muted);margin:18px 0 0}
 .wdh{display:flex;align-items:center;gap:10px;font:800 18px/1.25 var(--round);margin:0 0 8px}
 .wdh em{margin-left:auto;font:800 13px/1.2 var(--round);padding:5px 9px;border-radius:9px;background:var(--badbg);white-space:nowrap}
@@ -156,7 +172,8 @@ body.incase .foot{display:none}
   <p class="muted">Patient pictures are AI-generated (Grok).</p>
 </footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="cases.js?v=3"></script>
+<script src="cases.js?v=4"></script>
+<script src="algos.js?v=1"></script>
 <script>
 'use strict';
 /* ---------- storage: cookie first, localStorage copy ---------- */
@@ -212,6 +229,7 @@ function home(){
   <p class="sub">Practice the answer out loud until it comes on its own.</p>
   <button class="primary big" data-a="open" data-id="${(next||CASES[Math.floor(Math.random()*CASES.length)]).id}" type="button">▶︎ ${next?(Object.keys(prog).length?"Next patient":"See your first patient"):"Run a random patient"}</button>
   <div class="modes">
+    <button class="mode wide" data-a="algos" type="button"><i aria-hidden="true">🚦</i><span><b>Who gets admitted?</b><small>Quick algorithms for ${ALGOS.length} situations</small></span></button>
     <button class="mode" data-a="method" type="button"><i aria-hidden="true">🧭</i><b>How to decide</b><small>4 questions that get you to an answer</small></button>
     <button class="mode" data-a="fast" type="button"><i aria-hidden="true">⚡</i><b>Speed drill</b><small>${FAST.length} quick calls${best?`. Best: ${best}`:", 20 seconds each"}</small></button>
     <button class="mode" data-a="tn" type="button"><i aria-hidden="true">🔒</i><b>Tennessee holds</b><small>6-404 test, changing status, what you can sign</small></button>
@@ -233,7 +251,7 @@ function method(){
   <p class="sub">Both are real answers. Attendings want to hear your thinking and your next step, even when it isn't final.</p>
   <h2>When they push back</h2>
   <p class="line">“That's the risk I weighed most. What tipped me was ___. I'd change my mind if ___.”</p>
-  <button class="primary big" data-a="fast" type="button">⚡ Try the speed drill</button><button class="big" data-a="tn" type="button">🔒 Tennessee holds</button>`);
+  <button class="primary big" data-a="fast" type="button">⚡ Try the speed drill</button><button class="big" data-a="algos" type="button">🚦 Who gets admitted?</button><button class="big" data-a="tn" type="button">🔒 Tennessee holds</button>`);
 }
 function tennessee(){
   document.body.classList.add("incase");
@@ -255,7 +273,7 @@ function tennessee(){
   <h2>Duty to warn and protect</h2>
   <div class="card"><p class="kick">It starts when</p>${li(["A patient tells you about a real threat to harm an identified person or a group, and","You judge, or should judge, that they're able and likely to do it"])}</div>
   <div class="card"><p class="kick">Then you must</p>${li(["Take reasonable care to warn or protect the person or group, and","Report it to local police. If the threat is general and not imminent, report it to 988 or local crisis services instead"])}<p class="muted" style="margin:8px 0 0;font-size:14.5px">Inpatient admission satisfies the duty to warn. Ask your hospital whether to still report. A nurse with a master's degree who works as a psychiatric nurse is covered by this law.</p></div>
-  <h2>Statewide crisis line</h2><p class="line"><a href="tel:+18552747471" style="color:var(--accent);font-weight:700">855-274-7471</a> (855-CRISIS-1), any time. It also reaches mobile crisis.</p>
+  <h2>Mobile crisis</h2><p class="line">Call <a href="tel:988" style="color:var(--accent);font-weight:700">988</a> and press 0, any time, anywhere in Tennessee.</p>
   <p class="muted src">A study summary, not legal advice. It comes from the state's <a href="https://www.tn.gov/behavioral-health/mhsa-law/legal-forms/legal-forms/forms-for-involuntary-commitment.html" target="_blank" rel="noopener">certificate of need form and memo</a> (2024) and Tennessee Code Title 33 (${"33-1-101, 33-3-206, 33-6-201, 33-6-207, 33-6-403, 33-6-407, 33-6-413, 33-6-501"}), read in December 2026. Laws change, so confirm with your hospital's policy or legal team.</p>`);
 }
 function withdrawal(){
@@ -267,6 +285,35 @@ function withdrawal(){
   <h2>Buprenorphine in Tennessee</h2><p class="line">The state limits the settings where NPs can prescribe it for opioid use disorder. Ask your collaborating physician who writes it where you work.</p>
   <p class="muted src">Study summary. Follow your hospital's withdrawal protocols for doses and monitoring.</p>`);
 }
+function algoHome(){
+  document.body.classList.add("incase");
+  screen(`${topBar("Who gets admitted?")}<h1>What's going on?</h1><p class="sub">Pick one. Answer each question. The first yes is your disposition.</p>
+  ${ALGOS.map(a=>`<button class="crow" data-a="algo" data-id="${a.id}" type="button"><span class="art" aria-hidden="true">${a.ic}</span><span><b>${esc(a.t)}</b></span><span class="muted" aria-hidden="true">›</span></button>`).join("")}
+  <h2>The short version</h2>
+  ${ADMIT.map(([k,t,l])=>`<div class="card adm" style="--dc:${AK[k].c}"><h3>${AK[k].ic} ${esc(t)}</h3><ul class="tnl">${l.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div>`).join("")}
+  <h2>“Don't we have to keep them 3 days?”</h2>
+  <p class="line">No. In Tennessee, an attempt doesn't start an automatic hold. Your exam decides. If they don't meet all four parts of the 6-404 and you have a safe plan, they can go home.</p>
+  <p class="line">If they do meet it and are admitted, a judge can order up to 5 days, not counting weekends and holidays, before a hearing.</p>
+  <h2>“Can I send them to the CSU?”</h2>
+  <div class="card"><p class="kick">Yes, even after an attempt, if they are</p><ul class="tnl"><li>18 or older and willing to go</li><li>Medically cleared</li><li>Not needing a locked unit</li></ul><p style="margin:10px 0 0">Stays are up to 96 hours, and average about 3 days. The referral goes through mobile crisis or a walk-in center: call 988 and press 0.</p><p style="margin:10px 0 0">CSUs often turn down people who are medically sick, in complicated detox, or aggressive. Each unit makes the final call.</p></div>
+  <p class="muted src">Study summary, not legal advice. Based on the state's <a href="https://www.tn.gov/behavioral-health/crisis/continuum.html" target="_blank" rel="noopener">crisis services page</a>, Tennessee rule 0940-05-18 and Title 33, the American Psychiatric Association's suicide guideline, and the Columbia scale, read in December 2026. No checklist can predict suicide, so use these to organize your thinking, and decide with your attending.</p>`);
+}
+let al=null;
+const resHTML=([k,todo,say,title])=>`<div class="res" style="--dc:${AK[k].c}"><h3>${AK[k].ic} ${esc(title||AK[k].n)}</h3><p>${esc(todo)}</p><p class="q">🗣️ “${esc(say)}”</p></div>`;
+const stepRes=s=>[s[2],s[3],s[4],s[5]];
+function openAlgo(id){
+  al={a:ALGOS.find(a=>a.id===id),i:0};document.body.classList.add("incase");const a=al.a;
+  screen(`<div class="top"><button class="ghost" data-a="algos" type="button">‹ All</button><span class="pos">${a.ic} Algorithm</span><button class="ghost" data-a="home" type="button">Home</button></div>
+  <h1>${esc(a.t)}</h1>${a.note?`<div class="pearl">💡 ${esc(a.note)}</div>`:""}<div id="flow"></div>
+  <button class="big" data-a="aall" id="aall" type="button">Show it all at once</button>`);
+  algoStep();
+}
+const stepQ=(s,i,btn)=>`<div class="stepq" id="sq${i}"><h3>${i+1}. ${esc(s[0])}</h3>${s[1]?`<p>${esc(s[1])}</p>`:""}<span class="was"></span>${btn?`<div class="two"><button type="button" data-a="ano">No</button><button type="button" class="primary" data-a="ayes">Yes</button></div>`:""}</div>`;
+function algoAdd(h){const f=$("flow");f.insertAdjacentHTML("beforeend",h);f.lastElementChild.scrollIntoView({block:"nearest",behavior:reduced()?"auto":"smooth"})}
+function algoStep(){const a=al.a;if(al.i<a.s.length)algoAdd(stepQ(a.s[al.i],al.i,true));else algoEnd(a.end)}
+function algoEnd(e,s){const go=s&&s[6]?`<button class="primary big" data-a="algo" data-id="${s[6]}" type="button">Go to that algorithm</button>`:s&&(e[0]==="med"||e[0]==="obs")?`<button class="primary big" data-a="akeep" type="button">${e[0]==="med"?"Medically cleared? Keep going":"Ready to reassess? Keep going"}</button>`:"";sfx.good();$("aall").hidden=true;algoAdd(`<div>${resHTML(e)}${go}<button class="${go?"":"primary "}big" data-a="algo" data-id="${al.a.id}" type="button">Start over</button><button class="big" data-a="aall" type="button">Show it all at once</button><button class="big" data-a="algos" type="button">Another situation</button></div>`)}
+function algoAns(y){const d=$("sq"+al.i);d.classList.add("done");d.querySelector(".was").textContent=y?"Yes":"No";if(y){const s=al.a.s[al.i];return algoEnd(stepRes(s),s)}sfx.pick();al.i++;algoStep()}
+function algoAll(){const a=al.a;$("flow").innerHTML=a.s.map((s,i)=>stepQ(s,i,false)+`<p class="kick" style="margin:8px 0 -4px 16px">Yes ↓</p>`+resHTML(stepRes(s))+`<p class="kick" style="margin:12px 0 0 16px">No ↓</p>`).join("")+resHTML(a.end)+`<button class="primary big" data-a="algo" data-id="${a.id}" type="button">Walk through it</button><button class="big" data-a="algos" type="button">Another situation</button>`;$("aall").hidden=true;scrollTo(0,0)}
 const conCard=c=>TN.con[c.id]?`<div class="card"><p class="kick">🔒 What goes on Tennessee's certificate of need</p>${TN.test.map(([b],i)=>`<p style="margin:${i?10:0}px 0 0"><b>${i+1}. ${esc(b)}.</b> ${esc(TN.con[c.id][i])}</p>`).join("")}</div>`:"";
 
 /* ---------- talking step: clock + text box + rescue ---------- */
@@ -400,6 +447,11 @@ app.addEventListener("click",e=>{
   if(a==="method")return method();
   if(a==="tn")return tennessee();
   if(a==="wd")return withdrawal();
+  if(a==="algos")return algoHome();
+  if(a==="algo")return openAlgo(t.dataset.id);
+  if(a==="ayes"||a==="ano")return algoAns(a==="ayes");
+  if(a==="akeep"){t.parentElement.querySelectorAll("button").forEach(b=>b.remove());$("aall").hidden=false;al.i++;return algoStep()}
+  if(a==="aall")return algoAll();
   if(a==="fast")return startFast();
   if(a==="present"){run.stage=1;return talk("one","“Go ahead. Who have we got?”",30)}
   if(a==="talk"){sfx.pick();$("ready").hidden=true;$("talk").hidden=false;$("said").focus();return startClock(run.aim)}
