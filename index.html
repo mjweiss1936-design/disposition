@@ -58,6 +58,9 @@ h2{font:800 20px/1.25 var(--round);margin:22px 0 0}
 .res h3{margin:0 0 8px;font:800 21px/1.25 var(--round)}
 .res p{margin:8px 0 0;font-size:16px;line-height:1.45}
 .res .q{font-size:17px;font-weight:600}
+.callbtn{width:100%;background:var(--okbg);color:var(--okfg);border-color:var(--good);font-weight:750;min-height:50px;font-size:16px}
+.ring{display:inline-block;animation:ring .5s ease-in-out 2}
+@keyframes ring{25%{transform:rotate(-16deg)}75%{transform:rotate(16deg)}}
 .grp{font:800 15px/1.3 var(--round);color:var(--muted);margin:18px 0 0}
 .wdh{display:flex;align-items:center;gap:10px;font:800 18px/1.25 var(--round);margin:0 0 8px}
 .wdh em{margin-left:auto;font:800 13px/1.2 var(--round);padding:5px 9px;border-radius:9px;background:var(--badbg);white-space:nowrap}
@@ -172,8 +175,9 @@ body.incase .foot{display:none}
   <p class="muted">Patient pictures are AI-generated (Grok).</p>
 </footer>
 <div class="toast" id="toast" role="status"></div>
-<script src="cases.js?v=5"></script>
+<script src="cases.js?v=6"></script>
 <script src="algos.js?v=2"></script>
+<script src="collateral.js?v=1"></script>
 <script>
 'use strict';
 /* ---------- storage: cookie first, localStorage copy ---------- */
@@ -189,7 +193,7 @@ function lsSet(k,v){try{localStorage.setItem(k,v);return true}catch(e){return fa
 let prog={},best=0,soundOn=true;
 const st=id=>prog[id]||0,byId=new Map(CASES.map(c=>[c.id,c])),ORDER=GROUPS.flatMap(g=>g[1]).map(i=>byId.get(i)),MAXID=Math.max(...CASES.map(c=>c.id));
 function encode(){let s="";for(let i=1;i<=MAXID;i++)s+=st(i);return "d1."+s+"."+best}
-function decode(t){const m=String(t||"").match(/^d1\.([0-2]*)\.(\d+)$/);if(!m)return false;prog={};[...m[1]].forEach((c,i)=>{if(+c)prog[i+1]=+c});best=Math.min(+m[2],FAST.length);return true}
+function decode(t){const m=String(t||"").match(/^d1\.([0-2]*)\.(\d+)$/);if(!m)return false;prog={};[...m[1]].forEach((c,i)=>{if(+c)prog[i+1]=+c});best=Math.min(+m[2],20);return true}
 function save(){const c=encode(),a=setCookie(CK,c),b=lsSet(LK,c);$("saveStatus").textContent=a||b?"✓ Progress is saved on this device. What you say or type is not saved.":"⚠︎ This browser is blocking storage, so progress won't be kept."}
 decode(getCookie(CK))||decode(lsGet(LK));if((getCookie(SK)??lsGet(SK))==="0")soundOn=false;
 
@@ -217,7 +221,8 @@ const dn=(k,set)=>set==="CL"?DISPO[k].cl:DISPO[k].n;
 const cap=s=>s[0].toUpperCase()+s.slice(1);
 function topBar(label){return `<div class="top"><button class="ghost" data-a="home" type="button">‹ Home</button><span class="pos">${label}</span><button class="ghost" data-a="snd" type="button" aria-label="Sound">${soundOn?"🔊":"🔇"}</button></div>`}
 function screen(html){stopClock();app.innerHTML=html;scrollTo(0,0)}
-function chartHTML(c){return `<div class="rows">${c.chart.map(([i,l,t])=>`<div class="row"><span aria-hidden="true">${i}</span><span><b>${esc(l)}</b>${esc(t)}</span></div>`).join("")}</div>`}
+const chartRow=([i,l,t])=>`<div class="row"><span aria-hidden="true">${i}</span><span><b>${esc(l)}</b>${esc(t)}</span></div>`;
+function chartHTML(c){return `<div class="rows">${c.chart.map(x=>x[1]==="Collateral"&&run&&run.c===c&&!run.coll?`<button class="callbtn" data-a="coll" type="button">📞 Get collateral</button>`:chartRow(x)).join("")}</div>`}
 const attending=(q,who)=>`<div class="say"><span class="face" aria-hidden="true">👩‍⚕️</span><div class="bub"><small>${who||"Your attending"}</small><p>${q}</p></div></div>`;
 
 /* ---------- home and method ---------- */
@@ -231,7 +236,8 @@ function home(){
   <div class="modes">
     <button class="mode wide" data-a="algos" type="button"><i aria-hidden="true">🚦</i><span><b>Who gets admitted?</b><small>Quick algorithms for ${ALGOS.length} situations</small></span></button>
     <button class="mode" data-a="method" type="button"><i aria-hidden="true">🧭</i><b>How to decide</b><small>4 questions that get you to an answer</small></button>
-    <button class="mode" data-a="fast" type="button"><i aria-hidden="true">⚡</i><b>Speed drill</b><small>${FAST.length} quick calls${best?`. Best: ${best}`:", 20 seconds each"}</small></button>
+    <button class="mode" data-a="fast" type="button"><i aria-hidden="true">⚡</i><b>Speed drill</b><small>20 quick decisions${best?`. Best: ${best}`:""}</small></button>
+    <button class="mode wide" data-a="coll0" type="button"><i aria-hidden="true">📞</i><span><b>Get collateral</b><small>Decide, make the call, decide again</small></span></button>
     <button class="mode" data-a="tn" type="button"><i aria-hidden="true">🔒</i><b>Tennessee holds</b><small>6-404 test, changing status, what you can sign</small></button>
     <button class="mode" data-a="wd" type="button"><i aria-hidden="true">🌡️</i><b>Withdrawal</b><small>Alcohol, sedatives, opioids, or you can't tell</small></button>
   </div>
@@ -356,6 +362,13 @@ function openCase(id){
   <div class="card">${chartHTML(c)}</div>
   <button class="primary big" data-a="present" type="button">I'm ready to present</button>`);
 }
+function noCall(){
+  const c=run.c;
+  screen(`${topBar(`${SET[c.set].ic} ${esc(c.t)}`)}${progBar()}${attending("“Before you start, who did you call?”")}
+  <p class="sub">You haven't made a call yet. Get collateral, then present.</p>
+  <div class="card"><div class="rows"><button class="callbtn" data-a="coll" type="button">📞 Get collateral</button></div></div>
+  <button class="big primary" data-a="present" type="button">I'm ready to present</button>`);
+}
 function next(){
   const c=run.c;
   switch(run.next){
@@ -415,27 +428,51 @@ function finale(){
 function setSt(id,v){prog[id]=v;save()}
 function nextCase(){const k=run?ORDER.indexOf(run.c):-1,o=[...ORDER.slice(k+1),...ORDER.slice(0,Math.max(k,0))];const n=o.find(c=>!st(c.id))||o.find(c=>st(c.id)===2)||o[Math.floor(Math.random()*o.length)];openCase(n.id)}
 
-/* ---------- speed drill ---------- */
+/* ---------- speed drill and collateral drill (one engine). A patient with `v` gets two decisions: before and after the call ---------- */
 const FSEC=20;
-function startFast(){document.body.classList.add("incase");fast={q:shuffle(FAST),i:0,ok:0,miss:[]};fastQ()}
-function fastQ(){
-  const f=fast,q=f.q[f.i];f.open=true;
-  screen(`${topBar(`⚡ ${f.i+1} of ${f.q.length}`)}<div class="fbar"><span id="fb"></span></div>
-  <div class="card" style="margin-top:0"><p class="stem">${esc(q.s)}</p></div>
-  <div class="picks" id="fp">${SET.ED.o.map(k=>`<button class="pick" type="button" data-a="fpick" data-k="${k}"><i aria-hidden="true">${DISPO[k].ic}</i><span><b>${DISPO[k].n}</b></span></button>`).join("")}</div><div id="fr"></div>`);
-  const t0=Date.now();ck={t0,iv:setInterval(()=>{const p=1-(Date.now()-t0)/1000/FSEC,b=$("fb");if(b)b.style.transform=`scaleX(${Math.max(0,p)})`;if(p<=0)fpick(null)},100)};
+const flip=()=>Math.random()<.5?0:1;
+function startFast(){document.body.classList.add("incase");const c=shuffle(COLL).slice(0,4),f=shuffle(FAST).slice(0,12);fast={speed:true,q:shuffle([...f,...c]),i:0,ok:0,n:0,miss:[],tot:20};fastQ()}
+function startColl(){document.body.classList.add("incase");fast={speed:false,q:shuffle(COLL),i:0,ok:0,n:0,miss:[],tot:COLL.length*2};fastQ()}
+function collIntro(){
+  document.body.classList.add("incase");const li=a=>`<ul class="tnl">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  screen(`${topBar("📞 Get collateral")}<h1>Decide, call, decide again</h1><p class="sub">Each patient has two possible phone calls. Same story, sometimes a different answer.</p>
+  <button class="primary big" data-a="collgo" type="button">Start with ${COLL.length} patients</button>
+  <h2>What to ask</h2><div class="card">${li(["Is this how they usually are? What's different?","What exactly did they say or do?","Any guns, pills or past attempts?","Who can be with them tonight, and for how long?","What worries you most about them coming home?"])}</div>
+  <h2>When to call</h2><p class="line">Before you call it “baseline,” and before you send home anyone who was suicidal.</p>
+  <h2>When not to wait</h2><p class="line">An overdose, or a stated plan with a weapon. Act first, call second.</p>
+  <h2>If the patient says no</h2><p class="line">You can still listen to family. If there's a serious safety threat, privacy law lets you share what's needed to prevent it. Follow your hospital's policy.</p>
+  <h2>If no one answers</h2><p class="line">Try someone else: a friend, therapist, pharmacy, shelter or case manager. Write down who you tried, and talk it over with your attending.</p>`);
+}
+/* current decision: before the call it's the patient; after it's the call's version */
+const fq=()=>{const f=fast,q=f.q[f.i];return f.v==null?q:q.v[f.v]};
+function fastQ(){fast.v=null;fast.swap=false;fastShow()}
+function fastShow(){
+  const f=fast,q=f.q[f.i],after=f.v!=null;f.open=true;
+  const o=q.v?["med","obs","csu","vol","inv","dc"]:SET.ED.o,nm=k=>k==="csu"?["🛏️","Crisis unit (CSU)"]:[DISPO[k].ic,DISPO[k].n];
+  screen(`${topBar(f.speed?`⚡ ${f.n+1} of ${f.tot}`:`📞 Patient ${f.i+1} of ${f.q.length}`)}${f.speed?`<div class="fbar"><span id="fb"></span></div>`:""}
+  <div class="card" style="margin-top:0"><p class="stem"${after?' style="font-size:16px;font-weight:400"':""}>${esc(q.s)}</p></div>
+  ${after?`<div class="say" style="margin-top:12px"><span class="face" aria-hidden="true"><span class="ring">📞</span></span><div class="bub"><small>${esc(q.v[f.v].f)}</small><p style="font-size:17px;font-weight:650">${esc(q.v[f.v].t)}</p></div></div>`:""}
+  ${q.v?`<p class="kick" style="margin:14px 2px 0">${after?"Now what's your disposition?":"No collateral yet. What's your disposition right now?"}</p>`:""}
+  <div class="picks" id="fp">${o.map(k=>`<button class="pick" type="button" data-a="fpick" data-k="${k}"><i aria-hidden="true">${nm(k)[0]}</i><span><b>${nm(k)[1]}</b></span></button>`).join("")}</div><div id="fr"></div>`);
+  if(f.speed){const t0=Date.now(),sec=q.v?FSEC+10:FSEC;ck={t0,iv:setInterval(()=>{const p=1-(Date.now()-t0)/1000/sec,b=$("fb");if(b)b.style.transform=`scaleX(${Math.max(0,p)})`;if(p<=0)fpick(null)},100)}}
 }
 function fpick(k){
-  const f=fast;if(!f||!f.open)return;f.open=false;stopClock();const q=f.q[f.i],ok=k===q.a;
-  if(ok){f.ok++;sfx.good()}else{f.miss.push(q);sfx.no()}
-  document.querySelectorAll("#fp .pick").forEach(b=>{b.disabled=true;if(b.dataset.k===q.a)b.classList.add("yes");else if(b.dataset.k===k)b.classList.add("no");else b.hidden=true});
-  $("fr").innerHTML=`<div class="card"><p class="kick">${ok?"✓ That's the call.":k?"Not this one.":"⏰ Time. Commit faster next round."} Say this out loud:</p><p class="whole">“${esc(q.say)}”</p></div><button class="primary big" data-a="fnext" type="button">${f.i+1<f.q.length?"Next":"See how you did"}</button>`;
+  const f=fast;if(!f||!f.open)return;f.open=false;stopClock();const q=f.q[f.i],d=fq(),ok=k===d.a,after=f.v!=null;
+  if(!f.swap){f.n++;if(ok)f.ok++;else f.miss.push({s:q.s+(after?` ${d.f}: ${d.t}`:""),a:d.a,say:d.say})}
+  ok?sfx.good():sfx.no();
+  document.querySelectorAll("#fp .pick").forEach(b=>{b.disabled=true;if(b.dataset.k===d.a)b.classList.add("yes");else if(b.dataset.k===k)b.classList.add("no");else b.hidden=true});
+  const last=f.i+1>=f.q.length,nx=`<button class="${q.v&&!after?"":"primary "}big" data-a="fnext" type="button">${last?"See how you did":"Next"}</button>`;
+  $("fr").innerHTML=`<div class="card"><p class="kick">${ok?"✓ That's the call.":k?"Not this one.":"⏰ Time. Commit faster next round."} Say this out loud:</p><p class="whole">“${esc(d.say)}”</p></div>
+  ${after?`<div class="pearl">💡 ${esc(d.d)}</div>`:""}
+  ${q.v&&!after?`<button class="callbtn big" data-a="fcall" type="button">📞 Get collateral</button>`:nx}
+  ${after&&!f.swap?`<button class="big" data-a="fswap" type="button">🔀 Same patient, different call</button>`:""}`;
+  const c=$("fr").querySelector("button");if(c&&c.getBoundingClientRect().bottom>innerHeight)c.scrollIntoView({block:"end",behavior:reduced()?"auto":"smooth"});
 }
 function fastEnd(){
-  const f=fast;const rec=f.ok>best;if(rec)best=f.ok;save();f.ok>=f.q.length*.8?(brainPop(2),sfx.win()):brainPop(0);
-  screen(`${topBar("⚡ Speed drill")}<h1>${f.ok} of ${f.q.length}</h1><p class="sub">${rec?"That's your best yet.":`Your best is ${best}.`}</p>
-  ${f.miss.length?`<h2>Say these again</h2>${f.miss.map(q=>`<div class="card"><p class="muted" style="margin:0 0 8px">${esc(q.s)}</p><p class="whole" style="font-size:17px">${DISPO[q.a].ic} “${esc(q.say)}”</p></div>`).join("")}`:""}
-  <button class="primary big" data-a="fast" type="button">Go again</button><button class="big" data-a="home" type="button">Back to patients</button>`);
+  const f=fast;let rec=false;if(f.speed){rec=f.ok>best;if(rec)best=f.ok;save()}f.ok>=f.tot*.8?(brainPop(2),sfx.win()):brainPop(0);
+  screen(`${topBar(f.speed?"⚡ Speed drill":"📞 Get collateral")}<h1>${f.ok} of ${f.tot}</h1><p class="sub">${!f.speed?"Each patient counts twice: before and after the call.":rec?"That's your best yet.":`Your best is ${best}.`}</p>
+  ${f.miss.length?`<h2>Say these again</h2>${f.miss.map(q=>`<div class="card"><p class="muted" style="margin:0 0 8px">${esc(q.s)}</p><p class="whole" style="font-size:17px">${q.a==="csu"?"🛏️":DISPO[q.a].ic} “${esc(q.say)}”</p></div>`).join("")}`:""}
+  <button class="primary big" data-a="${f.speed?"fast":"collgo"}" type="button">Go again</button><button class="big" data-a="home" type="button">Back to patients</button>`);
 }
 
 /* ---------- events ---------- */
@@ -453,6 +490,8 @@ app.addEventListener("click",e=>{
   if(a==="akeep"){t.parentElement.querySelectorAll("button").forEach(b=>b.remove());$("aall").hidden=false;al.i++;return algoStep()}
   if(a==="aall")return algoAll();
   if(a==="fast")return startFast();
+  if(a==="coll"){run.coll=true;sfx.pick();t.outerHTML=chartRow(run.c.chart.find(x=>x[1]==="Collateral"));return}
+  if(a==="present"&&!run.coll)return noCall();
   if(a==="present"){run.stage=1;return talk("one","“Go ahead. Who have we got?”",30)}
   if(a==="talk"){sfx.pick();$("ready").hidden=true;$("talk").hidden=false;$("said").focus();return startClock(run.aim)}
   if(a==="ice"){if(!run.again)run.froze++;$("ice").hidden=false;t.hidden=true;return}
@@ -464,6 +503,10 @@ app.addEventListener("click",e=>{
   if(a==="again"){run.again=true;return talk("dispo","“Last time. Who is this, and what's your disposition?”",45)}
   if(a==="nextcase")return nextCase();
   if(a==="fpick")return fpick(t.dataset.k);
+  if(a==="coll0")return collIntro();
+  if(a==="collgo")return startColl();
+  if(a==="fcall"){fast.v=flip();sfx.pick();return fastShow()}
+  if(a==="fswap"){fast.v=1-fast.v;fast.swap=true;sfx.pick();return fastShow()}
   if(a==="fnext"){fast.i++;return fast.i<fast.q.length?fastQ():fastEnd()}
 });
 $("reset").onclick=()=>{if(!confirm("Clear your saved progress on this device? This can't be undone."))return;prog={};best=0;delCookie(CK);try{localStorage.removeItem(LK)}catch(e){}home();toast("Progress cleared.")};
