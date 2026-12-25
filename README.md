@@ -6,6 +6,7 @@ Practice presenting fictional ED and C/L psychiatry patients out loud: one-liner
 - `algos.js`: quick disposition algorithms. Questions go in order, and the first yes is the answer.
 - `collateral.js`: patients with two possible phone calls, and a disposition before and after each.
 - `prescreener.js`: 12 patients on when to say "1:1" and when to call the prescreener.
+- `learn.js`: the key words in each chart, and the multiple choice questions.
 - `index.html`: the app. No build step.
 
 For practice only. All patients are fictional. Hold rules are a study summary for Tennessee (state form MH-5542, Summer 2024, and Title 33), not legal advice.
