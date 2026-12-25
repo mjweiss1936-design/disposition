@@ -178,6 +178,7 @@ body.incase .foot{display:none}
 <script src="cases.js?v=6"></script>
 <script src="algos.js?v=2"></script>
 <script src="collateral.js?v=1"></script>
+<script src="prescreener.js?v=1"></script>
 <script>
 'use strict';
 /* ---------- storage: cookie first, localStorage copy ---------- */
@@ -238,6 +239,7 @@ function home(){
     <button class="mode" data-a="method" type="button"><i aria-hidden="true">🧭</i><b>How to decide</b><small>4 questions that get you to an answer</small></button>
     <button class="mode" data-a="fast" type="button"><i aria-hidden="true">⚡</i><b>Speed drill</b><small>20 quick decisions${best?`. Best: ${best}`:""}</small></button>
     <button class="mode wide" data-a="coll0" type="button"><i aria-hidden="true">📞</i><span><b>Get collateral</b><small>Decide, make the call, decide again</small></span></button>
+    <button class="mode wide" data-a="ps" type="button"><i aria-hidden="true">🗣️</i><span><b>“We need a prescreener”</b><small>When to say it, and when not to</small></span></button>
     <button class="mode" data-a="tn" type="button"><i aria-hidden="true">🔒</i><b>Tennessee holds</b><small>6-404 test, changing status, what you can sign</small></button>
     <button class="mode" data-a="wd" type="button"><i aria-hidden="true">🌡️</i><b>Withdrawal</b><small>Alcohol, sedatives, opioids, or you can't tell</small></button>
   </div>
@@ -265,6 +267,7 @@ function tennessee(){
   screen(`${topBar("Tennessee holds")}<h1>Can we hold this patient?</h1><p class="sub">An emergency hold needs all four. You may hear it called a “6-404.”</p>
   <ol class="steps">${TN.test.map(([b,d],i)=>`<li style="--dc:${DISPO.inv.c}"><span class="n">${i+1}</span><div><b>${esc(b)}</b><p>${esc(d)}</p></div></li>`).join("")}</ol>
   <div class="card"><p class="kick">Serious harm: at least one of these</p>${li(TN.harm.map(esc))}</div>
+  <button class="primary big" data-a="ps" type="button">🗣️ When do I say “we need a prescreener”?</button>
   <h2>What you can sign as a PMHNP</h2>
   <div class="card"><p class="kick">First certificate of need</p><p style="margin:0"><b>Usually not you.</b> It's done by a mandatory pre-screening agent (MPA), a professional the state designates. If none is available within 2 hours, a physician or a health service provider psychologist can do it after consulting the crisis team. You can do it only if the state has designated you an MPA.</p></div>
   <div class="card"><p class="kick">Second certificate, at the admitting hospital</p><p style="margin:0"><b>Yes, if</b> you're nationally certified as a PMHNP, you work in collaboration with a physician, and a physician completed the first one. If an MPA or psychologist did the first, a physician does the second.</p></div>
@@ -443,16 +446,32 @@ function collIntro(){
   <h2>If the patient says no</h2><p class="line">You can still listen to family. If there's a serious safety threat, privacy law lets you share what's needed to prevent it. Follow your hospital's policy.</p>
   <h2>If no one answers</h2><p class="line">Try someone else: a friend, therapist, pharmacy, shelter or case manager. Write down who you tried, and talk it over with your attending.</p>`);
 }
+function startPS(){document.body.classList.add("incase");fast={speed:false,again:"psgo",ic:"🗣️",ttl:"1:1 or prescreener",sub:"Which half of the sentence, and when.",q:shuffle(PS).map(q=>({...q,o:PSO})),i:0,ok:0,n:0,miss:[],tot:PS.length};fastQ()}
+function psIntro(){
+  document.body.classList.add("incase");const li=a=>`<ul class="tnl">${a.map(x=>`<li>${x}</li>`).join("")}</ul>`;
+  screen(`${topBar("🗣️ When to say it")}<h1>It's two sentences, not one</h1>
+  <div class="card"><p class="kick">👁️ “They're on 1:1.”</p><p style="margin:0">Say it <b>early</b>, any time they might hurt themselves, hurt someone or wander off. You don't need a disposition yet.</p></div>
+  <div class="card"><p class="kick">🔒 “We need a prescreener for the first certificate of need.”</p><p style="margin:0">Say it <b>only when your disposition is involuntary</b>.</p></div>
+  <button class="primary big" data-a="psgo" type="button">Practice with ${PS.length} patients</button>
+  <h2>Call the prescreener when all 3 are yes</h2>
+  <ol class="steps">${[["Dangerous now?","Because of a mental illness, and soon. Not last week, and not “maybe someday.”"],["Refusing, or can't consent?","Offer voluntary first. Someone who signs but doesn't understand can't consent."],["Nothing less will work?","You thought about home, family, the crisis unit and voluntary, and can say why each one fails."]].map(([b,d],i)=>`<li style="--dc:${DISPO.inv.c}"><span class="n">${i+1}</span><div><b>${b}</b><p>${d}</p></div></li>`).join("")}</ol>
+  <h2>Not yet, or not at all</h2><div class="card">${li(["<b>Willing and can consent:</b> voluntary, no certificate","<b>Needs medical care first:</b> medical admission, 1:1, then reassess","<b>Drunk or high:</b> 1:1, reassess when sober. If they try to leave while still a danger, get your attending now","<b>Refusing but not dangerous:</b> they can go","<b>First certificate already signed:</b> don't ask for another. Check that it's still true"])}</div>
+  <h2>Say it in this order</h2><p class="line">“I recommend <b>involuntary</b>, because <b>why</b>. For now they're on <b>1:1</b>, and we need a <b>prescreener</b> for the first certificate of need.”</p>
+  <h2>“OK, call them.” Now what?</h2><div class="card">${li(["A prescreener is a mandatory pre-screening agent (MPA), someone the state designates. Ask your charge nurse who that is at your hospital. It's often the mobile crisis team: call 988 and press 0","Have ready: the illness, exactly what they said or did, who you called, and why nothing less works","No prescreener within 2 hours? A physician can do the first certificate after talking with the crisis team","Keep the 1:1 until they leave"])}</div>
+  <p class="muted src">Based on Tennessee's certificate of need form MH-5542 (Summer 2024) and Title 33, read in December 2026. Hospitals do this step differently, so ask how yours does it.</p>`);
+}
 /* current decision: before the call it's the patient; after it's the call's version */
 const fq=()=>{const f=fast,q=f.q[f.i];return f.v==null?q:q.v[f.v]};
+const nm=k=>PSN[k]||(k==="csu"?["🛏️","Crisis unit (CSU)"]:[DISPO[k].ic,DISPO[k].n]);
 function fastQ(){fast.v=null;fast.swap=false;fastShow()}
 function fastShow(){
   const f=fast,q=f.q[f.i],after=f.v!=null;f.open=true;
-  const o=q.v?["med","obs","csu","vol","inv","dc"]:SET.ED.o,nm=k=>k==="csu"?["🛏️","Crisis unit (CSU)"]:[DISPO[k].ic,DISPO[k].n];
-  screen(`${topBar(f.speed?`⚡ ${f.n+1} of ${f.tot}`:`📞 Patient ${f.i+1} of ${f.q.length}`)}${f.speed?`<div class="fbar"><span id="fb"></span></div>`:""}
+  const o=q.o||(q.v?["med","obs","csu","vol","inv","dc"]:SET.ED.o);
+  screen(`${topBar(f.speed?`⚡ ${f.n+1} of ${f.tot}`:`${f.ic||"📞"} Patient ${f.i+1} of ${f.q.length}`)}${f.speed?`<div class="fbar"><span id="fb"></span></div>`:""}
   <div class="card" style="margin-top:0"><p class="stem"${after?' style="font-size:16px;font-weight:400"':""}>${esc(q.s)}</p></div>
   ${after?`<div class="say" style="margin-top:12px"><span class="face" aria-hidden="true"><span class="ring">📞</span></span><div class="bub"><small>${esc(q.v[f.v].f)}</small><p style="font-size:17px;font-weight:650">${esc(q.v[f.v].t)}</p></div></div>`:""}
   ${q.v?`<p class="kick" style="margin:14px 2px 0">${after?"Now what's your disposition?":"No collateral yet. What's your disposition right now?"}</p>`:""}
+  ${q.o?`<p class="kick" style="margin:14px 2px 0">What do you tell the attending?</p>`:""}
   <div class="picks" id="fp">${o.map(k=>`<button class="pick" type="button" data-a="fpick" data-k="${k}"><i aria-hidden="true">${nm(k)[0]}</i><span><b>${nm(k)[1]}</b></span></button>`).join("")}</div><div id="fr"></div>`);
   if(f.speed){const t0=Date.now(),sec=q.v?FSEC+10:FSEC;ck={t0,iv:setInterval(()=>{const p=1-(Date.now()-t0)/1000/sec,b=$("fb");if(b)b.style.transform=`scaleX(${Math.max(0,p)})`;if(p<=0)fpick(null)},100)}}
 }
@@ -463,16 +482,16 @@ function fpick(k){
   document.querySelectorAll("#fp .pick").forEach(b=>{b.disabled=true;if(b.dataset.k===d.a)b.classList.add("yes");else if(b.dataset.k===k)b.classList.add("no");else b.hidden=true});
   const last=f.i+1>=f.q.length,nx=`<button class="${q.v&&!after?"":"primary "}big" data-a="fnext" type="button">${last?"See how you did":"Next"}</button>`;
   $("fr").innerHTML=`<div class="card"><p class="kick">${ok?"✓ That's the call.":k?"Not this one.":"⏰ Time. Commit faster next round."} Say this out loud:</p><p class="whole">“${esc(d.say)}”</p></div>
-  ${after?`<div class="pearl">💡 ${esc(d.d)}</div>`:""}
+  ${d.d?`<div class="pearl">💡 ${esc(d.d)}</div>`:""}
   ${q.v&&!after?`<button class="callbtn big" data-a="fcall" type="button">📞 Get collateral</button>`:nx}
   ${after&&!f.swap?`<button class="big" data-a="fswap" type="button">🔀 Same patient, different call</button>`:""}`;
   const c=$("fr").querySelector("button");if(c&&c.getBoundingClientRect().bottom>innerHeight)c.scrollIntoView({block:"end",behavior:reduced()?"auto":"smooth"});
 }
 function fastEnd(){
   const f=fast;let rec=false;if(f.speed){rec=f.ok>best;if(rec)best=f.ok;save()}f.ok>=f.tot*.8?(brainPop(2),sfx.win()):brainPop(0);
-  screen(`${topBar(f.speed?"⚡ Speed drill":"📞 Get collateral")}<h1>${f.ok} of ${f.tot}</h1><p class="sub">${!f.speed?"Each patient counts twice: before and after the call.":rec?"That's your best yet.":`Your best is ${best}.`}</p>
-  ${f.miss.length?`<h2>Say these again</h2>${f.miss.map(q=>`<div class="card"><p class="muted" style="margin:0 0 8px">${esc(q.s)}</p><p class="whole" style="font-size:17px">${q.a==="csu"?"🛏️":DISPO[q.a].ic} “${esc(q.say)}”</p></div>`).join("")}`:""}
-  <button class="primary big" data-a="${f.speed?"fast":"collgo"}" type="button">Go again</button><button class="big" data-a="home" type="button">Back to patients</button>`);
+  screen(`${topBar(f.speed?"⚡ Speed drill":f.ttl?`${f.ic} ${f.ttl}`:"📞 Get collateral")}<h1>${f.ok} of ${f.tot}</h1><p class="sub">${f.sub?f.sub:!f.speed?"Each patient counts twice: before and after the call.":rec?"That's your best yet.":`Your best is ${best}.`}</p>
+  ${f.miss.length?`<h2>Say these again</h2>${f.miss.map(q=>`<div class="card"><p class="muted" style="margin:0 0 8px">${esc(q.s)}</p><p class="whole" style="font-size:17px">${nm(q.a)[0]} “${esc(q.say)}”</p></div>`).join("")}`:""}
+  <button class="primary big" data-a="${f.again||(f.speed?"fast":"collgo")}" type="button">Go again</button><button class="big" data-a="home" type="button">Back to patients</button>`);
 }
 
 /* ---------- events ---------- */
@@ -503,6 +522,8 @@ app.addEventListener("click",e=>{
   if(a==="again"){run.again=true;return talk("dispo","“Last time. Who is this, and what's your disposition?”",45)}
   if(a==="nextcase")return nextCase();
   if(a==="fpick")return fpick(t.dataset.k);
+  if(a==="ps")return psIntro();
+  if(a==="psgo")return startPS();
   if(a==="coll0")return collIntro();
   if(a==="collgo")return startColl();
   if(a==="fcall"){fast.v=flip();sfx.pick();return fastShow()}
