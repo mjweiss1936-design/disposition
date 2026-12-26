@@ -7,8 +7,9 @@
    goes home unless someone else has confirmed the story.
    ====================================================================== */
 const FIVE=[["🩺","Medical admission"],["⏳","Observe and reassess"],["🤝","Voluntary psych"],["🔒","Involuntary psych"],["🏠","Discharge"]];
+const MEANS=[["🩺","Medical admission","Hospitalized on a medical floor or in the ICU, not on a psych unit"],["⏳","Observe and reassess","Stays in the ED or observation for some hours, then you decide"],["🤝","Voluntary psych","Hospitalized on a psych unit. They agree and understand"],["🔒","Involuntary psych","Hospitalized on a psych unit on a legal hold. They refuse or can't consent"],["🏠","Discharge","Goes home, or somewhere safe, with a plan and follow-up"]];
 const SETS=[
-{ic:"🖐️",t:"There are only 5 answers",idea:"Every patient gets one of these five. That's all a disposition is.",show:FIVE,note:"Later you'll add one more, the crisis unit. Don't worry about it yet.",ask:"Which one?",o:FIVE,q:[
+{ic:"🖐️",t:"There are only 5 answers",idea:"Every patient gets one of these five. That's all a disposition is.",show:MEANS,note:"Later you'll add one more, the crisis unit. Don't worry about it yet.",real:"Some patients don't need a medical bed, only treatment in the ED. Then you see them again and give a new disposition.",ask:"Which one?",o:FIVE,q:[
  ["Fever, confused, heart rate 130.",0,"The body comes first."],
  ["Drunk. You'll ask him again when he's sober.",1,"You're waiting for a clearer picture."],
  ["Has a suicide plan. Wants to be admitted and understands what that means.",2,"Willing and able to consent: voluntary."],
@@ -24,7 +25,7 @@ b:[["First I say my [disposition]. Then I say [why].",["the weather"]],
  ["She has a fever and she's confused.|My disposition is [medical] admission.",["voluntary","involuntary"]],
  ["He's drunk.|My disposition is to observe and [reassess].",["discharge","transfer"]]]},
 
-{ic:"🩺",t:"Is it medical?",idea:"Always ask this first. If the body is sick, medicine goes before psychiatry.",ask:"Medical first, or on to psych?",o:[["🩺","Medical first"],["🧠","On to psych"]],q:[
+{ic:"🩺",t:"Is it medical?",idea:"Always ask this first. If the body is sick, medicine goes before psychiatry.",real:"It can be both. Someone with schizophrenia can also have an infection. The ED or medical team arranges the medical bed. Your job is to say why this isn't only psychiatric.",ask:"Medical first, or on to psych?",o:[["🩺","Medical first"],["🧠","On to psych"]],q:[
  ["82 years old. Confused since yesterday.",0,"New confusion in an older adult is delirium until proven otherwise."],
  ["Took 40 acetaminophen 2 hours ago. Feels fine.",0,"Feeling fine doesn't mean the liver is fine."],
  ["Depressed for 3 months. Normal vitals, labs and exam.",1,"The medical side is checked. Now do the psych part."],
@@ -40,7 +41,7 @@ b:[["Her confusion is new, and it comes and goes.|I think this is [delirium].",[
  ["He overdosed.|He needs medicine [first] and psychiatry [after].",["never"]],
  ["She has a fever and she's confused.|The main risk is missing an [infection].",["argument","appointment"]]]},
 
-{ic:"⏳",t:"Wait, or decide now?",idea:"If a few hours will change the answer, wait. If they won't, decide.",ask:"Wait, or decide now?",o:[["⏳","Wait, then reassess"],["✅","Decide now"]],q:[
+{ic:"⏳",t:"Wait, or decide now?",idea:"If a few hours will change the answer, wait. If they won't, decide.",real:"You may be pushed to decide sooner. Say what you're waiting for, and what time you'll reassess.",ask:"Wait, or decide now?",o:[["⏳","Wait, then reassess"],["✅","Decide now"]],q:[
  ["Very drunk. Says he'll kill himself.",0,"Put him on 1:1 and ask again when he's sober."],
  ["Sober. Goodbye note and a loaded gun.",1,"Waiting won't change this. He needs inpatient."],
  ["Used meth, awake 3 days, paranoid. Calm, and his vitals are settling.",0,"It may clear with sleep."],
@@ -56,7 +57,7 @@ b:[["I can't assess his suicide risk while he's [drunk].",["sober","calm"]],
  ["My disposition is to [observe], because a few [hours] will change the picture.",["discharge","years"]],
  ["He drinks every day.|Until he's sober he's on [1:1], and I'm watching for [withdrawal].",["dementia","vacation"]]]},
 
-{ic:"💬",t:"Passive, active, or a plan?",idea:"Passive: wishing to be dead. Active: thinking about killing yourself. Plan: how and when.",ask:"What kind of suicidal thought is it?",o:[["🌫️","Passive"],["⚠️","Active, no plan"],["🚨","Active, with a plan"]],q:[
+{ic:"💬",t:"Passive, active, or a plan?",idea:"Passive: wishing to be dead. Active: thinking about killing yourself. Plan: how and when.",real:"People can move between these in one conversation, and some hide a plan. Passive doesn't automatically mean safe.",ask:"What kind of suicidal thought is it?",o:[["🌫️","Passive"],["⚠️","Active, no plan"],["🚨","Active, with a plan"]],q:[
  ["“I wish I wouldn't wake up.”",0,"Wishing to be dead, not thinking of doing it."],
  ["“I think about killing myself. I don't know how I'd do it.”",1,"Thinking of doing it, but no plan."],
  ["“I'm taking all my pills tonight, after he leaves.”",2,"She has how and when."],
@@ -72,7 +73,7 @@ b:[["“I wish I wouldn't wake up.”|That's a [passive] suicidal thought.",["ac
  ["She has [passive] suicidal thoughts, with no plan and no [intent].",["active","family"]],
  ["He has [active] suicidal thoughts, with a [plan] to overdose tonight.",["passive","baseline"]]]},
 
-{ic:"⚖️",t:"What raises the risk?",idea:"Listen for what makes tonight more dangerous, and what makes it safer. One good sign alone doesn't clear anyone.",ask:"Does this raise the risk or lower it?",o:[["⬆️","Raises it"],["⬇️","Lowers it"]],q:[
+{ic:"⚖️",t:"What raises the risk?",idea:"Listen for what makes tonight more dangerous, and what makes it safer. One good sign alone doesn't clear anyone.",real:"No checklist can predict suicide. You weigh it all together, then say which part tipped you.",ask:"Does this raise the risk or lower it?",o:[["⬆️","Raises it"],["⬇️","Lowers it"]],q:[
  ["He wrote a goodbye note.",0,"That's preparation."],
  ["Her husband is home tonight, and he locked up the pills.",1,"Someone is there, and the pills are out of reach."],
  ["She waited until no one would be home.",0,"She planned around being rescued."],
@@ -88,7 +89,7 @@ b:[["The main risk is that he goes home to a loaded [gun].",["dishwasher","visit
  ["What makes it safer is that the pills are [locked up].",["refilled","on the counter"]],
  ["Her sister is [staying] tonight, and she sees her therapist [tomorrow].",["leaving","someday"]]]},
 
-{ic:"📞",t:"Call first, or act first?",idea:"Collateral means calling someone who knows them. Call before you trust the story. If there's danger right now, act first.",ask:"Call first, or act first?",o:[["📞","Call first"],["⚡","Act first"]],q:[
+{ic:"📞",t:"Call first, or act first?",idea:"Collateral means calling someone who knows them. Call before you trust the story. If there's danger right now, act first.",real:"Often no one picks up. Try someone else, write down who you called, and talk it over with your attending.",ask:"Call first, or act first?",o:[["📞","Call first"],["⚡","Act first"]],q:[
  ["Passive suicidal thoughts. She says, “It's just my baseline.”",0,"Someone who knows her has to back that up."],
  ["He just swallowed a bottle of pills.",1,"Treat him now. Call after."],
  ["A coworker heard him say he'd shoot himself. “It was a joke.” He's willing to wait.",0,"Call his family, and ask about guns."],
@@ -104,7 +105,7 @@ b:[["Before I call it her baseline, I need [collateral].",["a certificate","a be
  ["He's safer now.|His wife [confirms] the guns are [gone].",["forgot","loaded"]],
  ["She just overdosed.|I [act] first and call [after].",["wait","never"]]]},
 
-{ic:"🤝",t:"Voluntary, involuntary, or no hold?",idea:"Ask two things. Are they dangerous? If yes, are they willing, and do they understand?",note:"Everyone here is sober and medically clear.",ask:"Which one?",o:[["🤝","Voluntary"],["🔒","Involuntary"],["🏠","No hold"]],q:[
+{ic:"🤝",t:"Voluntary, involuntary, or no hold?",idea:"Ask two things. Are they dangerous? If yes, are they willing, and do they understand?",note:"Everyone here is sober and medically clear.",real:"People change their minds, sometimes within the hour. Check again before anyone is moved or sent home.",ask:"Which one?",o:[["🤝","Voluntary"],["🔒","Involuntary"],["🏠","No hold"]],q:[
  ["Plan to hang himself. Wants help, and understands admission.",0,"Dangerous, willing, and understands."],
  ["Goodbye note and a loaded gun. Refuses to stay. His wife can't get the gun.",1,"Dangerous, refusing, and nothing less will work."],
  ["Depressed, never suicidal. His wife confirms it. He'd rather see his own doctor.",2,"He can say no, because he isn't dangerous."],
@@ -120,7 +121,7 @@ b:[["He's in danger, but he's willing and can consent.|That's [voluntary].",["in
  ["She signed, but she thinks this is a hotel.|She can't [consent].",["sleep","read"]],
  ["He says no to admission.|He isn't [dangerous], so I can't [hold] him.",["hungry","call"]]]},
 
-{ic:"🗣️",t:"1:1, or the prescreener too?",idea:"1:1 is for safety right now. The prescreener is only for involuntary.",ask:"What do you tell the attending?",o:[["🔒","1:1, and call the prescreener"],["👁️","1:1 only"],["🏠","Neither one"]],q:[
+{ic:"🗣️",t:"1:1, or the prescreener too?",idea:"1:1 is for safety right now. The prescreener is only for involuntary.",real:"Hospitals use different names for 1:1 and for the prescreener, and they do this step differently. Ask how yours does it.",ask:"What do you tell the attending?",o:[["🔒","1:1, and call the prescreener"],["👁️","1:1 only"],["🏠","Neither one"]],q:[
  ["Suicide plan. Wants admission, and understands it.",1,"Dangerous but willing. No certificate."],
  ["Suicide plan. Sober, refuses to stay, and nothing less will work.",0,"This is involuntary, so say both."],
  ["Drunk. Says he'll kill himself. Asleep.",1,"Keep him safe, then reassess when he's sober."],
@@ -136,7 +137,7 @@ b:[["He might hurt himself.|For now he's on [1:1].",["his own","vacation"]],
  ["We need a prescreener for the [first] certificate of need.",["second","last"]],
  ["He's dangerous and he's refusing.|My disposition is [involuntary]. For now he's on [1:1], and we need a [prescreener] for the first certificate of need.",["voluntary"]]]},
 
-{ic:"🛏️",t:"Home, crisis unit, or inpatient?",idea:"Home needs a safe plan tonight. The crisis unit (CSU) is for someone willing who needs a few days. Inpatient is for danger that neither one can hold.",note:"Everyone here is an adult, sober and medically clear.",ask:"Where do they go?",o:[["🏠","Home with a plan"],["🛏️","Crisis unit (CSU)"],["🏥","Inpatient psych"]],q:[
+{ic:"🛏️",t:"Home, crisis unit, or inpatient?",idea:"Home needs a safe plan tonight. The crisis unit (CSU) is for someone willing who needs a few days. Inpatient is for danger that neither one can hold.",note:"Everyone here is an adult, sober and medically clear.",real:"Open beds matter, and the crisis unit makes the final call on who it takes. Have a backup.",ask:"Where do they go?",o:[["🏠","Home with a plan"],["🛏️","Crisis unit (CSU)"],["🏥","Inpatient psych"]],q:[
  ["Passive thoughts, no plan. Her husband confirms it and is home tonight. Visit tomorrow.",0,"Confirmed, not alone, and seen tomorrow."],
  ["Passive thoughts, no plan. Willing to get help. Alone tonight, and no visit for 2 weeks.",1,"Not dangerous enough for a locked unit, but home is too thin."],
  ["Plans to overdose tonight. Won't talk about safety.",2,"A plan for tonight needs inpatient."],
@@ -152,7 +153,7 @@ b:[["She's willing and medically clear, and she needs a few days.|I'd refer her 
  ["In Tennessee, a crisis unit stay is up to [96] hours.",["2","500"]],
  ["He has a plan and a loaded gun.|He needs [inpatient], because home isn't [safe].",["outpatient","quiet"]]]},
 
-{ic:"🎤",t:"Put it all together",idea:"Same five answers as the first set. Medical? Wait? Dangerous? Willing? If it's all no, home with a plan.",ask:"What's your disposition?",o:FIVE,q:[
+{ic:"🎤",t:"Put it all together",idea:"Same five answers as the first set. Medical? Wait? Dangerous? Willing? If it's all no, home with a plan.",real:"Real patients often fit two answers. Pick one, say why, and say what would change your mind.",ask:"What's your disposition?",o:FIVE,q:[
  ["Day 3 in the hospital. Shaking, seeing ants, HR 128.",0,"Alcohol withdrawal delirium. That's medical."],
  ["A voice tells him to stab his roommate. Wants help, and understands admission.",2,"Dangerous, willing, and understands."],
  ["Slurring his words. “I'm going to kill myself.”",1,"1:1 now. Reassess when he's sober."],

@@ -174,6 +174,7 @@ textarea:focus{border-color:var(--accent);outline:none}
 .five{display:grid;gap:8px;margin-top:14px}
 .five div{display:flex;gap:12px;align-items:center;font:750 17px/1.25 var(--round)}
 .five i{font-style:normal;font-size:25px;width:32px;text-align:center}
+.five small{display:block;font:400 14.5px/1.38 system-ui,sans-serif;color:var(--muted);margin-top:1px}
 .fill{font-size:20px;line-height:1.95;font-weight:600;margin:0}
 .gap{display:inline-block;min-width:84px;padding:0 9px;border-radius:9px;border:2px dashed var(--line);text-align:center;line-height:1.5;color:var(--muted)}
 .gap.now{border-color:var(--accent);background:var(--soft)}
@@ -215,7 +216,7 @@ body.incase .foot{display:none}
 <script src="collateral.js?v=1"></script>
 <script src="prescreener.js?v=1"></script>
 <script src="learn.js?v=1"></script>
-<script src="basics.js?v=1"></script>
+<script src="basics.js?v=2"></script>
 <script>
 'use strict';
 /* ---------- storage: cookie first, localStorage copy ---------- */
@@ -641,7 +642,7 @@ const ssTop=l=>topBar(`Set ${ss.n+1}${l?" · "+l:""}`);
 function setIntro(n){
   document.body.classList.add("incase");const x=SETS[n];ss={n,x};
   screen(`${ssTop()}<h1>${x.ic} ${esc(x.t)}</h1><p class="idea">${esc(x.idea)}</p>
-  ${x.show?`<div class="card five">${x.show.map(([i,t])=>`<div><i aria-hidden="true">${i}</i>${esc(t)}</div>`).join("")}</div>`:""}
+  ${x.show?`<div class="card five">${x.show.map(([i,t,d])=>`<div><i aria-hidden="true">${i}</i><span>${esc(t)}<small>${esc(d)}</small></span></div>`).join("")}</div>`:""}
   ${x.note?`<p class="sub">${esc(x.note)}</p>`:""}
   <button class="primary big" data-a="setgo" type="button">Start</button>`);
 }
@@ -683,6 +684,7 @@ function setEnd(){
   setsDone[ss.n]=true;saveSets();sfx.win();brainPop(2);const n=setsDone.indexOf(false);
   screen(`${ssTop("Done")}<h1>Set ${ss.n+1} done</h1><p class="sub">${ss.ok} of ${ss.of} right the first time.</p>
   <div class="card"><p class="kick">The one thing to keep</p><p class="whole">${esc(ss.x.idea)}</p></div>
+  <div class="card"><p class="kick">In real life</p><p style="margin:0">${esc(ss.x.real)}</p></div>
   ${n<0?`<button class="primary big" data-a="rc0" type="button">All 10 done. Try reading a chart</button>`:`<button class="primary big" data-a="set" data-i="${n}" type="button">Next: ${esc(SETS[n].t)}</button>`}
   <button class="big" data-a="home" type="button">That's enough for now</button><button class="big" data-a="set" data-i="${ss.n}" type="button">Do this set again</button>`);
 }
