@@ -164,6 +164,25 @@ textarea:focus{border-color:var(--accent);outline:none}
 .nos li{display:grid;grid-template-columns:26px 1fr;gap:8px}
 .pearl{margin-top:12px;padding:12px 14px;border-radius:16px;background:var(--tipbg);border:1px solid var(--tipline);font-weight:650;line-height:1.45}
 
+/* start here */
+.start{border:2px solid var(--accent);padding:16px}
+.start h2{margin:0;font-size:22px}
+.dots{display:flex;gap:6px;margin:12px 0 0}
+.dots span{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.dots span.on{background:var(--good)}
+.idea{font-size:21px;line-height:1.42;font-weight:650;margin:10px 0 0}
+.five{display:grid;gap:8px;margin-top:14px}
+.five div{display:flex;gap:12px;align-items:center;font:750 17px/1.25 var(--round)}
+.five i{font-style:normal;font-size:25px;width:32px;text-align:center}
+.fill{font-size:20px;line-height:1.95;font-weight:600;margin:0}
+.gap{display:inline-block;min-width:84px;padding:0 9px;border-radius:9px;border:2px dashed var(--line);text-align:center;line-height:1.5;color:var(--muted)}
+.gap.now{border-color:var(--accent);background:var(--soft)}
+.gap.ok{border:2px solid var(--good);background:var(--okbg);color:var(--okfg)}
+.bank{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.bank button{font:750 17px/1.2 var(--round);min-height:50px;padding:10px 16px;border-width:1.5px}
+.bank button.no{border-color:var(--bad);background:var(--badbg)}
+.bank button:disabled{opacity:.4}
+
 /* speed drill */
 .fbar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:0 0 12px}
 .fbar span{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
@@ -196,6 +215,7 @@ body.incase .foot{display:none}
 <script src="collateral.js?v=1"></script>
 <script src="prescreener.js?v=1"></script>
 <script src="learn.js?v=1"></script>
+<script src="basics.js?v=1"></script>
 <script>
 'use strict';
 /* ---------- storage: cookie first, localStorage copy ---------- */
@@ -250,7 +270,7 @@ function home(){
   const smooth=CASES.filter(c=>st(c.id)===1).length,next=ORDER.find(c=>!st(c.id))||ORDER.find(c=>st(c.id)===2);
   screen(`<h1>“So, what's your disposition?”</h1>
   <p class="sub">Practice the answer out loud until it comes on its own.</p>
-  <button class="primary big" data-a="open" data-id="${(next||CASES[Math.floor(Math.random()*CASES.length)]).id}" type="button">▶︎ ${next?(Object.keys(prog).length?"Next patient":"See your first patient"):"Run a random patient"}</button>
+  ${startCard()}
   <h2>Learn it</h2>
   <div class="modes">
     <button class="mode wide" data-a="rc0" type="button"><i aria-hidden="true">🖍️</i><span><b>Read the chart</b><small>See the words that matter, then tap them yourself</small></span></button>
@@ -261,13 +281,14 @@ function home(){
   </div>
   <h2>Practice it</h2>
   <div class="modes">
-    <button class="mode" data-a="mc" type="button"><i aria-hidden="true">✅</i><b>Multiple choice</b><small>${MCQ.length} questions, 12 at a time</small></button>
+    <button class="mode" data-a="mc" type="button"><i aria-hidden="true">✅</i><b>Harder multiple choice</b><small>${MCQ.length} questions, 12 at a time</small></button>
     <button class="mode" data-a="fast" type="button"><i aria-hidden="true">⚡</i><b>Speed drill</b><small>20 quick decisions${best?`. Best: ${best}`:""}</small></button>
     <button class="mode" data-a="coll0" type="button"><i aria-hidden="true">📞</i><b>Get collateral</b><small>Decide, make the call, decide again</small></button>
     <button class="mode" data-a="ps" type="button"><i aria-hidden="true">🗣️</i><b>“We need a prescreener”</b><small>When to say it, and when not to</small></button>
   </div>
   <div class="card"><p class="kick">The sentence to memorize</p><p class="shape" style="margin:0">My disposition is <b>what</b>, because <b>why</b>. The main risk is <b>risk</b>, and what makes it safe is <b>plan</b>.</p></div>
   <h2>Patients</h2><p class="sub">${smooth} of ${CASES.length} smooth</p>
+  <button class="big" data-a="open" data-id="${(next||CASES[Math.floor(Math.random()*CASES.length)]).id}" type="button">▶︎ ${next?(Object.keys(prog).length?"Next patient":"See your first patient"):"Run a random patient"}</button>
   ${GROUPS.map(([g,ids])=>`<h3 class="grp">${g}</h3>${ids.map(id=>byId.get(id)).map(c=>`<button class="crow" data-a="open" data-id="${c.id}" type="button"><span class="art" aria-hidden="true">${c.ic}</span><span><b>${esc(c.t)}</b><small>${SET[c.set].ic} ${SET[c.set].n}${["",". Smooth",". Run it again"][st(c.id)]}</small></span><span class="badge" aria-hidden="true">${["","⭐","🔁"][st(c.id)]}</span></button>`).join("")}`).join("")}`);
   save();
 }
@@ -599,6 +620,73 @@ function mcEnd(){
   <button class="primary big" data-a="mc" type="button">Next 12</button><button class="big" data-a="home" type="button">Back to home</button>`);
 }
 
+/* ---------- start here: 10 small sets. 10 questions (missed ones come back), then 4 fill in the blanks ---------- */
+const BK="dispo_sets";let ss=null;
+let setsDone=(()=>{const v=getCookie(BK)||lsGet(BK)||"";return SETS.map((_,i)=>v[i]==="1")})();
+function saveSets(){const v=setsDone.map(x=>x?"1":"0").join("");setCookie(BK,v);lsSet(BK,v)}
+const NQ=SETS.reduce((n,x)=>n+x.q.length,0);
+function startCard(){
+  const d=setsDone.filter(Boolean).length,n=setsDone.indexOf(false);
+  return `<div class="card start"><h2>🌱 ${n<0?"You finished all 10 sets":d?"Keep going":"Start here"}</h2><p class="sub">${n<0?"Go back to any of them when you want a warm-up.":`${NQ} quick questions, 10 at a time, then a few fill in the blanks. One idea per set.`}</p>
+  <div class="dots" role="img" aria-label="${d} of ${SETS.length} sets done">${setsDone.map(x=>`<span class="${x?"on":""}"></span>`).join("")}</div>
+  ${n<0?"":`<button class="primary big" data-a="set" data-i="${n}" type="button">Set ${n+1}: ${esc(SETS[n].t)}</button>`}
+  <button class="${n<0?"primary ":""}big" data-a="sets" type="button">See all ${SETS.length} sets</button></div>`;
+}
+function setList(){
+  document.body.classList.add("incase");
+  screen(`${topBar("🌱 Start here")}<h1>One idea at a time</h1><p class="sub">Each set is 10 quick questions and 4 blanks.</p>
+  ${SETS.map((x,i)=>`<button class="crow" data-a="set" data-i="${i}" type="button"><span class="art" aria-hidden="true">${x.ic}</span><span><b>${i+1}. ${esc(x.t)}</b></span><span class="badge">${setsDone[i]?"✅":""}</span></button>`).join("")}`);
+}
+const ssTop=l=>topBar(`Set ${ss.n+1}${l?" · "+l:""}`);
+function setIntro(n){
+  document.body.classList.add("incase");const x=SETS[n];ss={n,x};
+  screen(`${ssTop()}<h1>${x.ic} ${esc(x.t)}</h1><p class="idea">${esc(x.idea)}</p>
+  ${x.show?`<div class="card five">${x.show.map(([i,t])=>`<div><i aria-hidden="true">${i}</i>${esc(t)}</div>`).join("")}</div>`:""}
+  ${x.note?`<p class="sub">${esc(x.note)}</p>`:""}
+  <button class="primary big" data-a="setgo" type="button">Start</button>`);
+}
+function setGo(){const x=ss.x;ss={n:ss.n,x,q:shuffle(x.q),i:0,ok:0,of:x.q.length};setQ()}
+function setQ(){
+  const q=ss.q[ss.i],again=ss.i>=ss.of;ss.open=true;
+  screen(`${ssTop(again?"One more try":`${ss.i+1} of ${ss.of}`)}<div class="card" style="margin-top:0"><p class="stem" style="font-size:21px">${esc(q[0])}</p></div>
+  <p class="kick" style="margin:14px 2px 0">${esc(ss.x.ask)}</p>
+  <div class="picks" id="fp">${ss.x.o.map(([i,t],k)=>`<button class="pick" type="button" data-a="setpick" data-k="${k}"><i aria-hidden="true">${i}</i><span><b>${esc(t)}</b></span></button>`).join("")}</div><div id="fr"></div>`);
+}
+function intoView(el){if(el&&el.getBoundingClientRect().bottom>innerHeight)el.scrollIntoView({block:"end",behavior:reduced()?"auto":"smooth"})}
+function setPick(k){
+  if(!ss||!ss.open)return;ss.open=false;const q=ss.q[ss.i],ok=k===q[1];
+  if(ok){if(ss.i<ss.of)ss.ok++;sfx.good()}else{ss.q.push(q);sfx.no()}
+  document.querySelectorAll("#fp .pick").forEach(b=>{const n=+b.dataset.k;b.disabled=true;if(n===q[1])b.classList.add("yes");else if(n===k)b.classList.add("no");else b.hidden=true});
+  $("fr").innerHTML=`<div class="verdict ${ok?"y":"k"}" style="margin-top:12px"><b>${ok?"✓ Yes":`It's “${esc(ss.x.o[q[1]][1])}”`}</b>${esc(q[2])}${ok?"":" You'll see this one again."}</div><button class="primary big" data-a="setnext" type="button">${ss.i+1<ss.q.length?"Next":"Now fill in the blanks"}</button>`;
+  intoView($("fr").querySelector("button"));
+}
+function setNext(){ss.i++;if(ss.i<ss.q.length)return setQ();ss.b=0;fillShow()}
+function fillShow(){
+  const [t,extra]=ss.x.b[ss.b],[ctx,line]=t.includes("|")?t.split("|"):["",t],ans=[...line.matchAll(/\[([^\]]+)\]/g)].map(m=>m[1]);let n=0;
+  ss.ans=ans;ss.at=0;
+  screen(`${ssTop(`Blank ${ss.b+1} of ${ss.x.b.length}`)}${ctx?`<p class="idea" style="margin:0 2px;font-size:18px">${esc(ctx)}</p>`:""}
+  <div class="card"><p class="fill" id="fill">${line.split(/(\[[^\]]+\])/).map(p=>p[0]==="["?`<span class="gap${n?"":" now"}" id="g${n++}">&nbsp;</span>`:esc(p)).join("")}</p></div>
+  <p class="kick" style="margin:14px 2px 0" id="fk">Tap the word that fits.</p>
+  <div class="bank" id="bank">${shuffle([...ans,...extra]).map(w=>`<button type="button" data-a="fillpick" data-w="${esc(w)}">${esc(w)}</button>`).join("")}</div><div id="fr"></div>`);
+}
+function fillPick(t){
+  if(ss.at>=ss.ans.length||t.disabled)return;const bank=$("bank");
+  if(t.dataset.w!==ss.ans[ss.at]){t.classList.add("no");sfx.no();$("fk").textContent="Not that one. Try another.";return}
+  bank.querySelectorAll(".no").forEach(b=>b.classList.remove("no"));t.disabled=true;
+  const g=$("g"+ss.at);g.textContent=t.dataset.w;g.className="gap ok";ss.at++;
+  if(ss.at<ss.ans.length){sfx.pick();$("g"+ss.at).classList.add("now");$("fk").textContent="Good. Now the next blank.";return}
+  sfx.good();bank.hidden=true;$("fk").textContent="✓ Now read it out loud once.";
+  $("fr").innerHTML=`<button class="primary big" data-a="fillnext" type="button">${ss.b+1<ss.x.b.length?"I said it. Next":"I said it. Finish"}</button>`;intoView($("fr"));
+}
+function fillNext(){ss.b++;return ss.b<ss.x.b.length?fillShow():setEnd()}
+function setEnd(){
+  setsDone[ss.n]=true;saveSets();sfx.win();brainPop(2);const n=setsDone.indexOf(false);
+  screen(`${ssTop("Done")}<h1>Set ${ss.n+1} done</h1><p class="sub">${ss.ok} of ${ss.of} right the first time.</p>
+  <div class="card"><p class="kick">The one thing to keep</p><p class="whole">${esc(ss.x.idea)}</p></div>
+  ${n<0?`<button class="primary big" data-a="rc0" type="button">All 10 done. Try reading a chart</button>`:`<button class="primary big" data-a="set" data-i="${n}" type="button">Next: ${esc(SETS[n].t)}</button>`}
+  <button class="big" data-a="home" type="button">That's enough for now</button><button class="big" data-a="set" data-i="${ss.n}" type="button">Do this set again</button>`);
+}
+
 /* ---------- events ---------- */
 app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("ch")){e.preventDefault();rcTap(e.target)}});
 app.addEventListener("click",e=>{
@@ -606,6 +694,13 @@ app.addEventListener("click",e=>{
   if(a==="home")return home();
   if(a==="snd"){soundOn=!soundOn;setCookie(SK,soundOn?"1":"0");lsSet(SK,soundOn?"1":"0");t.textContent=soundOn?"🔊":"🔇";return}
   if(a==="open")return openCase(+t.dataset.id);
+  if(a==="sets")return setList();
+  if(a==="set")return setIntro(+t.dataset.i);
+  if(a==="setgo"){sfx.pick();return setGo()}
+  if(a==="setpick")return setPick(+t.dataset.k);
+  if(a==="setnext")return setNext();
+  if(a==="fillpick")return fillPick(t);
+  if(a==="fillnext")return fillNext();
   if(a==="method")return method();
   if(a==="tn")return tennessee();
   if(a==="wd")return withdrawal();
@@ -648,7 +743,7 @@ app.addEventListener("click",e=>{
   if(a==="fswap"){fast.v=1-fast.v;fast.swap=true;sfx.pick();return fastShow()}
   if(a==="fnext"){fast.i++;return fast.i<fast.q.length?fastQ():fastEnd()}
 });
-$("reset").onclick=()=>{if(!confirm("Clear your saved progress on this device? This can't be undone."))return;prog={};best=0;delCookie(CK);try{localStorage.removeItem(LK)}catch(e){}home();toast("Progress cleared.")};
+$("reset").onclick=()=>{if(!confirm("Clear your saved progress on this device? This can't be undone."))return;prog={};best=0;delCookie(CK);delCookie(BK);setsDone=SETS.map(()=>false);try{localStorage.removeItem(LK);localStorage.removeItem(BK)}catch(e){}home();toast("Progress cleared.")};
 $("refreshApp").onclick=()=>location.replace(location.pathname+"?r="+Date.now());
 home();
 </script>
