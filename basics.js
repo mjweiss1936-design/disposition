@@ -6,10 +6,10 @@
    Rule: suicidal thoughts are always called passive or active, and nobody with them
    goes home unless someone else has confirmed the story.
    ====================================================================== */
-const FIVE=[["🩺","Medical admission"],["⏳","Observe and reassess"],["🤝","Voluntary psych"],["🔒","Involuntary psych"],["🏠","Discharge"]];
-const MEANS=[["🩺","Medical admission","Hospitalized on a medical floor or in the ICU, not on a psych unit"],["⏳","Observe and reassess","Stays in the ED or observation for some hours, then you decide"],["🤝","Voluntary psych","Hospitalized on a psych unit. They agree and understand"],["🔒","Involuntary psych","Hospitalized on a psych unit on a legal hold. They refuse or can't consent"],["🏠","Discharge","Goes home, or somewhere safe, with a plan and follow-up"]];
+const FIVE=[["🩺","Medical first"],["⏳","Observe and reassess"],["🤝","Voluntary psych"],["🔒","Involuntary psych"],["🏠","Discharge"]];
+const MEANS=[["🩺","Medical first","Not ready for psych yet. Often that means staying in the ER for treatment. Sicker patients go to a medical floor or the ICU"],["⏳","Observe and reassess","Stays in the ER because time or a phone call may change your answer"],["🤝","Voluntary psych","Hospitalized on a psych unit. They agree and understand"],["🔒","Involuntary psych","Hospitalized on a psych unit on a legal hold. They refuse or can't consent"],["🏠","Discharge","Goes home, or somewhere safe, with a plan and follow-up"]];
 const SETS=[
-{ic:"🖐️",t:"There are only 5 answers",idea:"Every patient gets one of these five. That's all a disposition is.",show:MEANS,note:"Later you'll add one more, the crisis unit. Don't worry about it yet.",real:"Some patients don't need a medical bed, only treatment in the ED. Then you see them again and give a new disposition.",ask:"Which one?",o:FIVE,q:[
+{ic:"🖐️",t:"There are only 5 answers",idea:"Every patient gets one of these five. That's all a disposition is.",show:MEANS,note:"Later you'll add one more, the crisis unit. Don't worry about it yet.",real:"“Medical first” and “observe” can both mean staying in the ER. The difference is why: one is being treated, the other is waiting for a clearer picture. The ED or medical team decides who needs a medical bed.",ask:"Which one?",o:FIVE,q:[
  ["Fever, confused, heart rate 130.",0,"The body comes first."],
  ["Drunk. You'll ask him again when he's sober.",1,"You're waiting for a clearer picture."],
  ["Has a suicide plan. Wants to be admitted and understands what that means.",2,"Willing and able to consent: voluntary."],
@@ -22,10 +22,10 @@ const SETS=[
  ["Which one only works if the patient can consent?",2,"Voluntary means they agree and understand."]],
 b:[["First I say my [disposition]. Then I say [why].",["the weather"]],
  ["He wants help and can consent.|My disposition is [voluntary] inpatient psychiatry.",["involuntary","medical"]],
- ["She has a fever and she's confused.|My disposition is [medical] admission.",["voluntary","involuntary"]],
+ ["She has a fever and she's confused.|She isn't medically cleared. It's [medical] first, then I'll [reassess].",["voluntary","discharge"]],
  ["He's drunk.|My disposition is to observe and [reassess].",["discharge","transfer"]]]},
 
-{ic:"🩺",t:"Is it medical?",idea:"Always ask this first. If the body is sick, medicine goes before psychiatry.",real:"It can be both. Someone with schizophrenia can also have an infection. The ED or medical team arranges the medical bed. Your job is to say why this isn't only psychiatric.",ask:"Medical first, or on to psych?",o:[["🩺","Medical first"],["🧠","On to psych"]],q:[
+{ic:"🩺",t:"Is it medical?",idea:"Always ask this first. If the body is sick, medicine goes before psychiatry.",real:"It can be both. Someone with schizophrenia can also have an infection. Your job is to say why this isn't only psychiatric.",ask:"Medical first, or on to psych?",o:[["🩺","Medical first"],["🧠","On to psych"]],q:[
  ["82 years old. Confused since yesterday.",0,"New confusion in an older adult is delirium until proven otherwise."],
  ["Took 40 acetaminophen 2 hours ago. Feels fine.",0,"Feeling fine doesn't mean the liver is fine."],
  ["Depressed for 3 months. Normal vitals, labs and exam.",1,"The medical side is checked. Now do the psych part."],
