@@ -203,6 +203,11 @@ textarea:focus{border-color:var(--accent);outline:none}
 .pz.no{border-color:var(--bad);background:var(--badbg)}
 .pz.no::after{border-color:var(--bad);background:var(--badbg)}
 
+/* on the job */
+.ab i{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--soft);color:var(--accent);font:800 18px/1 var(--round)}
+.ab b{font-size:16px;line-height:1.35}
+.tag{display:inline-block;margin:0 0 8px;padding:4px 10px;border-radius:9px;background:var(--tipbg);border:1px solid var(--tipline);font:800 13px/1.3 var(--round)}
+
 /* speed drill */
 .fbar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:0 0 12px}
 .fbar span{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
@@ -237,6 +242,7 @@ body.incase .foot{display:none}
 <script src="learn.js?v=1"></script>
 <script src="basics.js?v=3"></script>
 <script src="reports.js?v=1"></script>
+<script src="job.js?v=1"></script>
 <script>
 'use strict';
 /* ---------- storage: cookie first, localStorage copy ---------- */
@@ -294,6 +300,8 @@ function home(){
   ${startCard()}
   <h2>Learn the report</h2><p class="sub">What to say, in the same order every time.</p>
   ${RP.map((x,i)=>`<button class="crow" data-a="rp" data-i="${i}" type="button"><span class="art" aria-hidden="true">${x.ic}</span><span><b>${i+1}. ${x.t}</b><small>${rpAt[i]>=x.n?x.d:rpAt[i]?`${rpAt[i]} of ${x.n} done`:x.d}</small></span><span class="badge">${rpAt[i]>=x.n?"✅":""}</span></button>`).join("")}
+  <h2>On the job</h2><p class="sub">The questions that come right after your disposition.</p>
+  ${JOB.map((x,i)=>`<button class="crow" data-a="job" data-i="${i}" type="button"><span class="art" aria-hidden="true">${x.ic}</span><span><b>${x.t}</b><small>${jbAt[i]&&jbAt[i]<x.items.length?`${jbAt[i]} of ${x.items.length} done`:x.d}</small></span><span class="badge">${jbAt[i]>=x.items.length?"✅":""}</span></button>`).join("")}
   <h2>Learn it</h2>
   <div class="modes">
     <button class="mode wide" data-a="rc0" type="button"><i aria-hidden="true">🖍️</i><span><b>Read the chart</b><small>See the words that matter, then tap them yourself</small></span></button>
@@ -778,6 +786,55 @@ function pzEnd(e,ok){if(!pd||e.pointerId!==pd.id)return;const {b,moved}=pd;pd=nu
 app.addEventListener("pointerup",e=>pzEnd(e,true));app.addEventListener("pointercancel",e=>pzEnd(e,false));
 app.addEventListener("click",e=>{const b=e.target.closest(".pz");if(b&&e.detail===0)pzPlace(b)});/* keyboard and screen readers */
 
+/* ---------- on the job: sitter, zones, discharge planning, report to the ER attending ---------- */
+const JK="dispo_job";let jb=null;
+let jbAt=(()=>{const v=(getCookie(JK)||lsGet(JK)||"").split(".");return JOB.map((x,i)=>Math.min(+v[i]||0,x.items.length))})();
+const jbTop=l=>topBar(`${jb.x.ic} ${l||(jb.i<jb.of?`${jb.i+1} of ${jb.of}`:"One more try")}`);
+function jobOpen(m){
+  document.body.classList.add("incase");const x=JOB[m],of=x.items.length;jb={m,x,of,i:jbAt[m]>=of?0:jbAt[m],q:x.items.slice(),ok:0,n:0};
+  screen(`${jbTop(" ")}<h1>${esc(x.t)}</h1><p class="idea">${esc(x.idea)}</p>
+  ${x.show?`<div class="card five">${x.show.map(([i,t,d])=>`<div><i aria-hidden="true">${i}</i><span>${esc(t)}<small>${esc(d)}</small></span></div>`).join("")}</div>`:""}
+  <p class="sub">${esc(x.note)}</p><button class="primary big" data-a="jobgo" type="button">${jb.i?`Keep going from ${jb.i+1}`:"Start"}</button>`);
+}
+function jobShow(){
+  const q=jb.q[jb.i];jb.open=true;jb.k=0;
+  if(q.q)return screen(`${jbTop()}<p class="kick">${nm(q.k)[0]} ${esc(nm(q.k)[1])}</p><div class="card" style="margin-top:0"><p class="kick">Your report. Say it out loud.</p><p class="rep">${esc(q.say)}</p></div>
+  <button class="primary big" data-a="jobask" type="button">I said it. What do they ask?</button>`);
+  const stem=`${jbTop()}<div class="card" style="margin-top:0">${q.tag?`<span class="tag">🔄 ${esc(q.tag)}</span>`:""}<p class="stem" style="font-size:21px">${esc(q.s)}</p></div>`;
+  if(q.m)return screen(`${stem}<div class="say" style="margin-top:12px"><span class="face" aria-hidden="true">🗣️</span><div class="bub"><small>Answer out loud</small><p>${esc(q.ask)}</p></div></div>
+  <div id="fr"><button class="primary big" data-a="jobsay" type="button">I said it. Show me an answer</button></div>`);
+  jb.a=q.o?0:q.r;const o=q.o?shuffle(q.o.map((t,k)=>["",t,k])):jb.x.o.map(([i,t],k)=>[i,t,k]);
+  screen(`${stem}<p class="kick" style="margin:14px 2px 0">${esc(jb.x.ask)}</p>${jobPicks(o,!!q.o)}`);
+}
+const jobPicks=(o,ab)=>`<div class="picks${ab?" ab":""}" id="fp">${o.map(([i,t,k],n)=>`<button class="pick" type="button" data-a="jobpick" data-k="${k}"><i aria-hidden="true">${ab?"ABC"[n]:i}</i><span><b>${esc(t)}</b></span></button>`).join("")}</div><div id="fr"></div>`;
+function jobAsk(){
+  const q=jb.q[jb.i],[ask,y,n]=q.q[jb.k];jb.open=true;jb.a=0;
+  screen(`${jbTop(`Patient ${jb.i+1} of ${jb.of} · Question ${jb.k+1} of 3`)}<div class="say"><span class="face" aria-hidden="true">🩺</span><div class="bub"><small>ER attending</small><p>“${esc(ask)}”</p></div></div>
+  ${jobPicks(shuffle([["",y,0],["",n,1]]),true)}
+  <details class="peek"><summary>Look at your report again</summary><p style="margin:0">${esc(q.say)}</p></details>`);
+}
+function jobPick(k){
+  if(!jb||!jb.open)return;jb.open=false;const q=jb.q[jb.i],ok=k===jb.a,re=jb.i>=jb.of,w=q.q?q.q[jb.k][3]:q.w;
+  if(!re){jb.n++;if(ok)jb.ok++}
+  if(ok)sfx.good();else{sfx.no();if(!q.q)jb.q.push(q)}
+  document.querySelectorAll("#fp .pick").forEach(b=>{const n=+b.dataset.k;b.disabled=true;if(n===jb.a)b.classList.add("yes");else if(n===k)b.classList.add("no");else b.hidden=true});
+  const more=q.q&&jb.k<2,end=q.q&&!more;
+  $("fr").innerHTML=`<div class="verdict ${ok?"y":"k"}" style="margin-top:12px"><b>${ok?"✓ Yes":"It's the green one"}</b>${esc(w)}${ok||q.q?"":" You'll see this one again."}</div>
+  ${end?`<div class="card"><p class="kick">Last thing you say before you go</p><p class="whole">${esc(q.bye)}</p></div>`:""}${more?`<button class="primary big" data-a="jobmore" type="button">Next question</button>`:jobNextBtn("Next")}`;
+  intoView($("fr").lastElementChild);
+}
+const jobNextBtn=t=>`<button class="primary big" data-a="jobnext" type="button">${jb.i+1<jb.q.length?t:"Finish"}</button>`;
+function jobSay(){sfx.pick();$("fr").innerHTML=`<div class="card"><p class="kick">One good answer. Read it out loud.</p><p class="whole">“${esc(jb.q[jb.i].m)}”</p></div>${jobNextBtn("Next")}`;intoView($("fr").lastElementChild)}
+function jobNext(){
+  jb.i++;const d=Math.min(jb.i,jb.of);if(d>jbAt[jb.m]){jbAt[jb.m]=d;const v=jbAt.join(".");setCookie(JK,v);lsSet(JK,v)}
+  if(jb.i<jb.q.length)return jobShow();
+  const n=jb.m+1,x=jb.x;sfx.win();brainPop(2);
+  screen(`${jbTop("Done")}<h1>Finished</h1><p class="sub">${jb.ok} of ${jb.n} right the first time.</p>
+  <div class="card"><p class="kick">The one thing to keep</p><p class="whole">${esc(x.idea)}</p></div>
+  <div class="card"><p class="kick">In real life</p><p style="margin:0">${esc(x.real)}</p></div>
+  ${JOB[n]?`<button class="primary big" data-a="job" data-i="${n}" type="button">Next: ${esc(JOB[n].t)}</button>`:""}<button class="${JOB[n]?"":"primary "}big" data-a="home" type="button">That's enough for now</button>`);
+}
+
 /* ---------- events ---------- */
 app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("ch")){e.preventDefault();rcTap(e.target)}});
 app.addEventListener("click",e=>{
@@ -789,6 +846,13 @@ app.addEventListener("click",e=>{
   if(a==="rpnext")return rpNext();
   if(a==="rpback"){rp.i--;return rpShow()}
   if(a==="rpreport"){sfx.pick();return rpReport()}
+  if(a==="job")return jobOpen(+t.dataset.i);
+  if(a==="jobgo"){sfx.pick();return jobShow()}
+  if(a==="jobask"){sfx.pick();return jobAsk()}
+  if(a==="jobmore"){jb.k++;return jobAsk()}
+  if(a==="jobpick")return jobPick(+t.dataset.k);
+  if(a==="jobsay")return jobSay();
+  if(a==="jobnext")return jobNext();
   if(a==="sets")return setList();
   if(a==="set")return setIntro(+t.dataset.i);
   if(a==="setgo"){sfx.pick();return setGo()}
@@ -838,7 +902,7 @@ app.addEventListener("click",e=>{
   if(a==="fswap"){fast.v=1-fast.v;fast.swap=true;sfx.pick();return fastShow()}
   if(a==="fnext"){fast.i++;return fast.i<fast.q.length?fastQ():fastEnd()}
 });
-$("reset").onclick=()=>{if(!confirm("Clear your saved progress on this device? This can't be undone."))return;prog={};best=0;delCookie(CK);delCookie(BK);delCookie(PK);rpAt=[0,0,0,0];setsDone=SETS.map(()=>false);try{localStorage.removeItem(LK);localStorage.removeItem(BK);localStorage.removeItem(PK)}catch(e){}home();toast("Progress cleared.")};
+$("reset").onclick=()=>{if(!confirm("Clear your saved progress on this device? This can't be undone."))return;prog={};best=0;delCookie(CK);delCookie(BK);delCookie(PK);delCookie(JK);rpAt=[0,0,0,0];jbAt=JOB.map(()=>0);setsDone=SETS.map(()=>false);try{localStorage.removeItem(LK);localStorage.removeItem(BK);localStorage.removeItem(PK);localStorage.removeItem(JK)}catch(e){}home();toast("Progress cleared.")};
 $("refreshApp").onclick=()=>location.replace(location.pathname+"?r="+Date.now());
 home();
 </script>
