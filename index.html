@@ -184,6 +184,25 @@ textarea:focus{border-color:var(--accent);outline:none}
 .bank button.no{border-color:var(--bad);background:var(--badbg)}
 .bank button:disabled{opacity:.4}
 
+/* learn the report */
+.rep{margin:0;font-size:19px;line-height:1.55}
+.rep+.rep{margin-top:12px}
+.rep strong{font-weight:800;color:var(--accent)}
+.facts{display:flex;gap:10px;margin:0 0 4px}
+.facts span{flex:1;background:var(--tipbg);border:1px solid var(--tipline);border-radius:14px;padding:8px 14px;font:800 23px/1.25 var(--round)}
+.facts small{display:block;font:700 13px/1.3 var(--round);color:var(--muted)}
+.board{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 12px}
+.board .in{margin:0 0 5px;padding:6px 10px;border-radius:9px;background:var(--okbg);color:var(--okfg);font-size:15.5px;line-height:1.4}
+.drop{padding:13px 12px;border:2px dashed var(--accent);border-radius:12px;background:var(--soft);font:750 15px/1.35 var(--round);text-align:center}
+.drop.over{border-style:solid;background:var(--tipbg)}
+.pzs{display:grid;gap:12px;margin-top:16px}
+.pz{position:relative;text-align:left;width:100%;border-radius:12px;border:1.5px solid var(--iceline);background:var(--ice);padding:9px 34px 9px 14px;font-size:15.5px;line-height:1.38;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
+.pz::before{content:"⠿";position:absolute;right:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:17px}
+.pz::after{content:"";position:absolute;left:26px;bottom:-9px;width:20px;height:9px;border:1.5px solid var(--iceline);border-top:0;border-radius:0 0 10px 10px;background:var(--ice)}
+.pz.drag{z-index:20;box-shadow:0 12px 28px #0004;cursor:grabbing}
+.pz.no{border-color:var(--bad);background:var(--badbg)}
+.pz.no::after{border-color:var(--bad);background:var(--badbg)}
+
 /* speed drill */
 .fbar{height:9px;border-radius:5px;background:var(--line);overflow:hidden;margin:0 0 12px}
 .fbar span{display:block;height:100%;width:100%;background:var(--accent);transform-origin:left}
@@ -217,6 +236,7 @@ body.incase .foot{display:none}
 <script src="prescreener.js?v=1"></script>
 <script src="learn.js?v=1"></script>
 <script src="basics.js?v=3"></script>
+<script src="reports.js?v=1"></script>
 <script>
 'use strict';
 /* ---------- storage: cookie first, localStorage copy ---------- */
@@ -272,6 +292,8 @@ function home(){
   screen(`<h1>“So, what's your disposition?”</h1>
   <p class="sub">Practice the answer out loud until it comes on its own.</p>
   ${startCard()}
+  <h2>Learn the report</h2><p class="sub">What to say, in the same order every time.</p>
+  ${RP.map((x,i)=>`<button class="crow" data-a="rp" data-i="${i}" type="button"><span class="art" aria-hidden="true">${x.ic}</span><span><b>${i+1}. ${x.t}</b><small>${rpAt[i]>=x.n?x.d:rpAt[i]?`${rpAt[i]} of ${x.n} done`:x.d}</small></span><span class="badge">${rpAt[i]>=x.n?"✅":""}</span></button>`).join("")}
   <h2>Learn it</h2>
   <div class="modes">
     <button class="mode wide" data-a="rc0" type="button"><i aria-hidden="true">🖍️</i><span><b>Read the chart</b><small>See the words that matter, then tap them yourself</small></span></button>
@@ -677,6 +699,7 @@ function fillPick(t){
   const g=$("g"+ss.at);g.textContent=t.dataset.w;g.className="gap ok";ss.at++;
   if(ss.at<ss.ans.length){sfx.pick();$("g"+ss.at).classList.add("now");$("fk").textContent="Good. Now the next blank.";return}
   sfx.good();bank.hidden=true;$("fk").textContent="✓ Now read it out loud once.";
+  if(ss.rp){$("fr").innerHTML=rpNextBtn("I said it. Next");return intoView($("fr"))}
   $("fr").innerHTML=`<button class="primary big" data-a="fillnext" type="button">${ss.b+1<ss.x.b.length?"I said it. Next":"I said it. Finish"}</button>`;intoView($("fr"));
 }
 function fillNext(){ss.b++;return ss.b<ss.x.b.length?fillShow():setEnd()}
@@ -689,6 +712,72 @@ function setEnd(){
   <button class="big" data-a="home" type="button">That's enough for now</button><button class="big" data-a="set" data-i="${ss.n}" type="button">Do this set again</button>`);
 }
 
+/* ---------- learn the report: read 40, fill in age and gender, build it from pieces, fill in one word ---------- */
+const RP=[{ic:"📖",t:"Read 40 reports",d:"Just read. Nothing to answer",n:40,from:0},{ic:"👤",t:"Fill in age and gender",d:"20 reports. The answer is at the top",n:20,from:0},{ic:"🧩",t:"Build the report",d:"20 puzzles. Drag the pieces into place",n:20,from:20},{ic:"✏️",t:"Read the case, finish the report",d:"20 cases. One missing word each",n:20,from:0}];
+const PK="dispo_reports";let rp=null;
+let rpAt=(()=>{const v=(getCookie(PK)||lsGet(PK)||"").split(".");return RP.map((x,i)=>Math.min(+v[i]||0,x.n))})();
+const bare=t=>t.replace(/[\[\]]/g,"");
+const an=a=>a===18||a===11||(a>79&&a<90)?"an":"a";
+const repParts=q=>[`This is ${an(q.a)} ${q.a}-year-old ${q.g} ${q.f[0]}`,...q.f.slice(1)];
+function rpOpen(m){document.body.classList.add("incase");rp={m,i:rpAt[m]>=RP[m].n?0:rpAt[m]};rpShow()}
+const rpTop=()=>topBar(`${RP[rp.m].ic} ${rp.i+1} of ${RP[rp.m].n}`);
+const rpNextBtn=t=>`<button class="primary big" data-a="rpnext" type="button">${rp.i+1<RP[rp.m].n?t:"Finish"}</button>`;
+function rpShow(){rp.q=REP[RP[rp.m].from+rp.i];[rpRead,rpWho,rpPuzzle,rpCase][rp.m]()}
+function rpNext(){
+  rp.i++;if(rp.i>rpAt[rp.m]){rpAt[rp.m]=rp.i;const v=rpAt.join(".");setCookie(PK,v);lsSet(PK,v)}
+  if(rp.i<RP[rp.m].n)return rpShow();
+  const n=(rp.m+1)%4;sfx.win();brainPop(2);
+  screen(`${topBar(`${RP[rp.m].ic} Done`)}<h1>All ${RP[rp.m].n} done</h1><p class="sub">${esc(RP[rp.m].t)}: finished.</p>
+  <div class="card"><p class="kick">The order, every time</p><p class="whole">${PARTS.map((p,i)=>`${i+1}. ${p}`).join("<br>")}</p></div>
+  ${rp.m<3?`<button class="primary big" data-a="rp" data-i="${n}" type="button">Next: ${esc(RP[n].t)}</button>`:""}<button class="${rp.m<3?"":"primary "}big" data-a="home" type="button">That's enough for now</button>`);
+}
+const repHTML=q=>{const p=repParts(q).map(t=>esc(bare(t)));return `<p class="rep">${p.slice(0,3).join(" ")}</p><p class="rep"><strong>${p[3]}</strong> ${p.slice(4).join(" ")}</p>`};
+function rpRead(){
+  const q=rp.q;
+  screen(`${rpTop()}<p class="kick">${nm(q.k)[0]} ${esc(nm(q.k)[1])}</p><div class="card" style="margin-top:0">${repHTML(q)}</div>
+  ${rpNextBtn("Next")}${rp.i?`<button class="big" data-a="rpback" type="button">Go back one</button>`:""}`);
+}
+const bankHTML=w=>`<div class="bank" id="bank">${w.map(x=>`<button type="button" data-a="fillpick" data-w="${esc(x)}">${esc(x)}</button>`).join("")}</div><div id="fr"></div>`;
+const gap=n=>`<span class="gap${n?"":" now"}" id="g${n}">&nbsp;</span>`;
+function rpWho(){
+  const q=rp.q,p=repParts(q),ages=shuffle([q.a,q.a+(q.a>60?-20:20),q.a+(rp.i%2?7:-4)]).map(String);ss={rp:true,ans:[String(q.a),q.g],at:0};
+  screen(`${rpTop()}<div class="facts"><span><small>Age</small>${q.a}</span><span><small>Gender</small>${cap(q.g)}</span></div>
+  <div class="card"><p class="rep">This is ${an(q.a)} ${gap(0)}-year-old ${gap(1)} ${esc(bare(q.f[0]))} ${p.slice(1,3).map(t=>esc(bare(t))).join(" ")}</p><p class="rep"><strong>${esc(bare(p[3]))}</strong> ${p.slice(4).map(t=>esc(bare(t))).join(" ")}</p></div>
+  <p class="kick" style="margin:14px 2px 0" id="fk">Tap the age, then the gender.</p>${bankHTML([...ages,...shuffle(["man","woman"])])}`);
+}
+function rpCase(){
+  const q=rp.q;
+  screen(`${rpTop()}<div class="card" style="margin-top:0"><p class="kick">The case</p><p class="rep"><b>${cap(q.g)}, ${q.a}.</b> ${esc(q.c)}</p></div>
+  <div id="rpr"><button class="primary big" data-a="rpreport" type="button">I read it. Show me the report</button></div>`);
+}
+function rpReport(){
+  const q=rp.q,m=q.f.join(" ").match(/\[([^\]]+)\]/)[1],h=t=>esc(t).replace(/\[[^\]]+\]/,gap(0)),p=repParts(q).map(h);ss={rp:true,ans:[m],at:0};
+  $("rpr").innerHTML=`<div class="card"><p class="kick">Your report</p><p class="rep">${p.slice(0,3).join(" ")}</p><p class="rep"><strong>${p[3]}</strong> ${p.slice(4).join(" ")}</p></div>
+  <p class="kick" style="margin:14px 2px 0" id="fk">Tap the missing word.</p>${bankHTML(shuffle([m,...q.x]))}`;
+  $("rpr").scrollIntoView({block:"start",behavior:reduced()?"auto":"smooth"});
+}
+/* the puzzle: one drop spot that always asks for the next part. Drag a piece onto it, or tap the piece */
+function rpPuzzle(){
+  const p=repParts(rp.q).map(bare),pre=rp.i<5?2:0;rp.p=p;rp.at=pre;
+  let o=shuffle(p.map((_,i)=>i).slice(pre));if(o.every((x,i)=>!i||x>o[i-1]))o.reverse();
+  screen(`${rpTop()}<div class="board" id="board">${p.slice(0,pre).map(t=>`<p class="in">${esc(t)}</p>`).join("")}<div class="drop" id="drop"></div></div>
+  <div class="pzs" id="pzs">${o.map(i=>`<button class="pz" type="button" data-p="${i}">${esc(p[i])}</button>`).join("")}</div><div id="fr"></div>`);pzAsk();
+}
+function pzAsk(m){$("drop").innerHTML=`${m?m+"<br>":""}${rp.at+1}. ${PARTS[rp.at]}: drag it here`}
+function pzPlace(b){
+  if(+b.dataset.p!==rp.at){b.classList.add("no");sfx.no();setTimeout(()=>b.classList.remove("no"),700);return pzAsk("Not that piece yet.")}
+  b.remove();$("drop").insertAdjacentHTML("beforebegin",`<p class="in">${esc(rp.p[rp.at])}</p>`);rp.at++;
+  if(rp.at<rp.p.length){sfx.pick();pzAsk();const y=$("drop").getBoundingClientRect();if(y.top<0||y.bottom>innerHeight)$("drop").scrollIntoView({block:"center"});return}
+  sfx.good();$("drop").remove();$("pzs").remove();$("fr").innerHTML=`<p class="kick" style="margin:14px 2px 0">✓ That's the whole report. Read it out loud once.</p>${rpNextBtn("I said it. Next")}`;intoView($("fr"));
+}
+let pd=null;
+const pzOver=e=>{const r=$("board").getBoundingClientRect();return e.clientY<r.bottom+14};
+app.addEventListener("pointerdown",e=>{const b=e.target.closest(".pz");if(!b||pd||e.button)return;pd={b,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};try{b.setPointerCapture(e.pointerId)}catch(_){}});
+app.addEventListener("pointermove",e=>{if(!pd||e.pointerId!==pd.id)return;const x=e.clientX-pd.x,y=e.clientY-pd.y;if(!pd.moved&&Math.hypot(x,y)<8)return;pd.moved=true;pd.b.classList.add("drag");pd.b.style.transform=`translate(${x}px,${y}px)`;const d=$("drop");if(d)d.classList.toggle("over",pzOver(e))});
+function pzEnd(e,ok){if(!pd||e.pointerId!==pd.id)return;const {b,moved}=pd;pd=null;b.classList.remove("drag");b.style.transform="";const d=$("drop");if(!d||!b.isConnected)return;d.classList.remove("over");if(ok&&(!moved||pzOver(e)))pzPlace(b)}
+app.addEventListener("pointerup",e=>pzEnd(e,true));app.addEventListener("pointercancel",e=>pzEnd(e,false));
+app.addEventListener("click",e=>{const b=e.target.closest(".pz");if(b&&e.detail===0)pzPlace(b)});/* keyboard and screen readers */
+
 /* ---------- events ---------- */
 app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("ch")){e.preventDefault();rcTap(e.target)}});
 app.addEventListener("click",e=>{
@@ -696,6 +785,10 @@ app.addEventListener("click",e=>{
   if(a==="home")return home();
   if(a==="snd"){soundOn=!soundOn;setCookie(SK,soundOn?"1":"0");lsSet(SK,soundOn?"1":"0");t.textContent=soundOn?"🔊":"🔇";return}
   if(a==="open")return openCase(+t.dataset.id);
+  if(a==="rp")return rpOpen(+t.dataset.i);
+  if(a==="rpnext")return rpNext();
+  if(a==="rpback"){rp.i--;return rpShow()}
+  if(a==="rpreport"){sfx.pick();return rpReport()}
   if(a==="sets")return setList();
   if(a==="set")return setIntro(+t.dataset.i);
   if(a==="setgo"){sfx.pick();return setGo()}
@@ -745,7 +838,7 @@ app.addEventListener("click",e=>{
   if(a==="fswap"){fast.v=1-fast.v;fast.swap=true;sfx.pick();return fastShow()}
   if(a==="fnext"){fast.i++;return fast.i<fast.q.length?fastQ():fastEnd()}
 });
-$("reset").onclick=()=>{if(!confirm("Clear your saved progress on this device? This can't be undone."))return;prog={};best=0;delCookie(CK);delCookie(BK);setsDone=SETS.map(()=>false);try{localStorage.removeItem(LK);localStorage.removeItem(BK)}catch(e){}home();toast("Progress cleared.")};
+$("reset").onclick=()=>{if(!confirm("Clear your saved progress on this device? This can't be undone."))return;prog={};best=0;delCookie(CK);delCookie(BK);delCookie(PK);rpAt=[0,0,0,0];setsDone=SETS.map(()=>false);try{localStorage.removeItem(LK);localStorage.removeItem(BK);localStorage.removeItem(PK)}catch(e){}home();toast("Progress cleared.")};
 $("refreshApp").onclick=()=>location.replace(location.pathname+"?r="+Date.now());
 home();
 </script>
