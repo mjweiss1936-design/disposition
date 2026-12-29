@@ -6,7 +6,7 @@
    a  your assessment (for 1-20, never use the report's missing word here)
    ====================================================================== */
 const ENC=[
-{h:"58M, no psych history, high blood pressure. Brought in by his wife, who found a note starting “I'm sorry” and a loaded handgun on his desk.",
+{h:"58M, no psych history. Brought in by his wife, who found a note starting “I'm sorry” and a loaded handgun on his desk.",
  e:["Were you planning to kill yourself?","No. I'm fine. She's overreacting.","Can your wife hold on to the gun for now?","Nobody touches my gun. I'm going home."],
  s:"Arms crossed, short answers. Looks at the floor when you mention the note. No smell of alcohol.",
  d:"Vitals and labs normal. Alcohol level zero. Wife: “He's been giving his tools away.”",
@@ -173,8 +173,8 @@ const ENC=[
  d:"Medically clear, alcohol level zero. No marks on his neck. Wife: “He lost the business in May.”",
  a:"He got ready to kill himself and was interrupted. High risk, with active suicidal thoughts right now."},
 {h:"63F, no psych history. Brought in for two days of strange behavior and a new headache. Seizure on the way here.",
- e:["What's this called? (You hold up a pen.)","The... the thing. The write.","When did the headache start?","Tuesday... blue."],
- s:"Frustrated, wrong words, squints at the light.",
+ e:["What's this pen for?","It's the... the thing. The write.","When did the headache start?","Tuesday... blue."],
+ s:"Frustrated, uses the wrong words, can't name a pen or a watch, squints at the light.",
  d:"Temp 101 °F, heart rate 110. Husband: “She put her shoes in the oven.”",
  a:"First odd behavior at 63, with fever, a seizure and lost words. This is her brain, not a psychiatric illness."},
 {h:"28M, cocaine use disorder. Said he wants to die after a 3-day binge.",
@@ -207,4 +207,53 @@ const ENC=[
  s:"Friendly and calm, but looks away when you ask about guns. No smell of alcohol.",
  d:"Vitals normal. Denies suicidal thoughts. Two calls to his wife, no answer.",
  a:"He may be fine, but he dodged the gun question. I can't call this low risk until I talk to his wife."}
+];
+
+/* COMORBIDITIES, same order again: [what else the patient has, why it matters here].
+   They build up: 1-10 have one, 11-20 two, 21-30 three, 31-40 four.
+   For 1-20, never use the report's missing word here either. */
+const COMO=[
+[["High blood pressure"],"Common and stable. It doesn't change anything tonight, so leave it out of your report."],
+[["PTSD"],"Very common with borderline personality disorder. Ask if tonight brought back an old trauma."],
+[["Depression"],"Very common with alcohol use. Ask about it again when he's awake and thinking clearly."],
+[["Hearing loss"],"It can make confusion look worse. Put her hearing aids in before you test her attention."],
+[["Daily cannabis use until 6 months ago"],"Very common with early psychosis. His drug screen is clean now, so cannabis alone doesn't explain this."],
+[["Hypothyroidism"],"Common in people who take lithium. Check a TSH and kidney labs before anyone restarts it."],
+[["Alcohol use, most nights"],"Heavy drinking can make an acetaminophen overdose more dangerous. Tell the medical team."],
+[["Smokes a pack a day"],"Very common with schizophrenia. Smoking lowers the levels of clozapine and olanzapine, so ask before changing a dose."],
+[["Diabetes during pregnancy, now resolved"],"Common, and it doesn't explain this. Ask about bipolar disorder in her or her family. That's the stronger link."],
+[["ADHD"],"Common in people who use stimulants. Tonight isn't the time to restart a stimulant."],
+
+[["Anxiety","Hypothyroidism"],"Anxiety and depression often come together. An underactive thyroid can look like depression, so check a TSH."],
+[["Chronic pain","Insomnia"],"Both raise suicide risk. Ask what she takes for them, because those pills are at home too."],
+[["Weekend binge drinking","Asthma"],"The drinking is the one to talk about, because it's what got him here. The asthma doesn't change the plan."],
+[["COPD","Anxiety"],"COPD makes sedating medicines riskier, so she needs close breathing checks. It isn't a reason to skip treatment."],
+[["Kidney disease","Poor circulation in his legs"],"Both are common after years of diabetes. Kidney failure can cloud thinking, so check for it. He's clear today."],
+[["Anxiety","Type 2 diabetes, on insulin"],"Anxiety with depression raises suicide risk. Insulin can be used to overdose, so ask about it along with the guns."],
+[["High blood pressure","Liver disease"],"Common with heavy drinking. Liver disease is one reason a team may choose lorazepam over longer-acting medicines."],
+[["Type 2 diabetes","Smoking"],"Both are common with schizophrenia. Diabetes and bare feet are a bad mix, so look closely for wounds."],
+[["ADHD","Eating disorder in high school"],"Both are common with anxiety. A past eating disorder raises suicide risk, so ask her mom about that too."],
+[["Hepatitis C","Depression"],"Both are common with opioid use. The clinic should follow up on both. Hepatitis C can be cured."],
+
+[["High blood pressure","Heart disease","Hearing loss"],"Heart disease and depression often come together. Get an ECG before starting something like citalopram. Speak up, and face him."],
+[["Depression","Anxiety","OCD"],"All three are common with anorexia. Avoid bupropion, because it raises her seizure risk."],
+[["Asthma","Migraines","Seasonal allergies"],"None of these explains tonight. Ask what he takes for them, in case something mixes badly."],
+[["Type 2 diabetes","High cholesterol","Smoking"],"A very common trio with long-term antipsychotics. Check her sugar and cholesterol, because they affect which medicine to choose."],
+[["High blood pressure","Acid reflux","Sleep apnea"],"Reflux and heart trouble can both feel like panic. The ER checked his heart first, and that's the right order."],
+[["Anxiety","Hypothyroidism","Migraines"],"Ask what she takes. Ibuprofen can push lithium too high, and an antidepressant can make mania worse."],
+[["Osteoporosis","Atrial fibrillation, on a blood thinner","Constipation"],"Osteoporosis makes a hip fracture more likely. If she fell, the blood thinner makes bleeding in her head a real worry."],
+[["Anxiety","Cannabis use","Asthma"],"Anxiety and cannabis use are common with depression at her age. Make sure her inhaler goes to the crisis unit with her."],
+[["High blood pressure","Hearing loss","Past alcohol use disorder"],"Hearing loss can feed suspicious beliefs. Drinking again would raise the risk of violence, but his level is zero today."],
+[["Depression","Chronic pain, on oxycodone","Sleep apnea"],"Watch her breathing. Lorazepam, oxycodone and sleep apnea together can be deadly. Tell the nurse and keep her on a monitor."],
+
+[["Cannabis use","Smoking","Obesity","Prediabetes"],"All common with schizophrenia, and none of them causes this. Put this reaction in his chart so the next team sees it."],
+[["Anxiety","Hypothyroidism","Migraines","Obesity"],"Check her thyroid if the depression isn't lifting. Ask about migraine pills too. Amitriptyline is dangerous in an overdose."],
+[["High blood pressure","High cholesterol","Type 2 diabetes","Chronic back pain"],"Chronic pain raises suicide risk. Keep his diabetes medicines going while he waits. Don't let a long list distract you from the rope."],
+[["High blood pressure","Type 2 diabetes","High cholesterol","Atrial fibrillation, on a blood thinner"],"A stroke, a bleed or low sugar could look like this too. The team must know about the blood thinner before a spinal tap."],
+[["Depression","Alcohol use","ADHD","Asthma"],"Alcohol and cocaine are often used together, and it's hard on the heart. Watch for alcohol withdrawal while he sleeps."],
+[["Hypothyroidism since the birth","Anemia","High blood pressure in pregnancy","Migraines"],"Thyroid trouble and anemia are common after a birth, and both can deepen depression. Treat them, but they don't lower tonight's risk."],
+[["Autism","Epilepsy","Constipation","Sleep apnea"],"When someone has trouble describing pain, look for it. Constipation is a common hidden cause of blowups. So are missed seizure medicines."],
+[["High blood pressure","Type 2 diabetes","Kidney disease","Enlarged prostate"],"Kidney disease makes lithium risky. With an enlarged prostate, benztropine or diphenhydramine can stop him from urinating."],
+[["Asthma","Celiac disease","Iron deficiency","Migraines"],"She really does have to avoid gluten, so order sealed gluten-free meals. That doesn't explain believing she's being poisoned."],
+[["High blood pressure","Type 2 diabetes","Chronic back pain","Nightly drinking"],"Pain, drinking and a possible gun at home add up. Ask his wife about all three."]
 ];

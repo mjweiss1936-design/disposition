@@ -191,6 +191,8 @@ textarea:focus{border-color:var(--accent);outline:none}
 .enc .kick{margin:14px 0 3px}
 .enc p{margin:0;font-size:16.5px;line-height:1.45}
 .enc .hx{font-size:18px;font-weight:650}
+.enc .also{display:flex;flex-wrap:wrap;gap:6px}
+.enc .also span{padding:3px 10px;border-radius:9px;background:var(--soft);font-weight:650;font-size:15.5px}
 .enc .ln{display:grid;grid-template-columns:62px 1fr;gap:8px;margin-top:5px}
 .enc .ln b{font:800 13.5px/1.75 var(--round);color:var(--muted)}
 .enc .ln.me b{color:var(--accent)}
@@ -250,7 +252,7 @@ body.incase .foot{display:none}
 <script src="learn.js?v=1"></script>
 <script src="basics.js?v=3"></script>
 <script src="reports.js?v=2"></script>
-<script src="encounters.js?v=1"></script>
+<script src="encounters.js?v=2"></script>
 <script src="job.js?v=1"></script>
 <script>
 'use strict';
@@ -751,10 +753,12 @@ function rpNext(){
 const repHTML=q=>{const p=repParts(q).map(t=>esc(bare(t)));return `<p class="rep">${p.slice(0,3).join(" ")}</p><p class="rep"><strong>${p[3]}</strong> ${p.slice(4).join(" ")}</p>`};
 /* the case: history, what was said, what you notice, vitals and collateral, assessment */
 function encHTML(){
-  const n=ENC[RP[rp.m].from+rp.i];
+  const at=RP[rp.m].from+rp.i,n=ENC[at],[has,why]=COMO[at];
   return `<div class="card enc" style="margin-top:0"><p class="hx">${esc(n.h)}</p>
+  <p class="kick">Also has</p><p class="also">${has.map(x=>`<span>${esc(x)}</span>`).join("")}</p>
   <p class="kick">The encounter</p>${n.e.map((t,i)=>`<p class="ln${i%2?"":" me"}"><b>${i%2?"Patient":"You"}</b><span>${t[0]==="("?`<i>${esc(t)}</i>`:`“${esc(t)}”`}</span></p>`).join("")}
-  <p class="kick">What you notice</p><p>${esc(n.s)}</p><p class="kick">Vitals, labs, collateral</p><p>${esc(n.d)}</p><p class="kick">Your assessment</p><p>${esc(n.a)}</p></div>`;
+  <p class="kick">What you notice</p><p>${esc(n.s)}</p><p class="kick">Vitals, labs, collateral</p><p>${esc(n.d)}</p><p class="kick">Your assessment</p><p>${esc(n.a)}</p>
+  <p class="kick">Why the ${has.length>1?"other conditions matter":"other condition matters"}</p><p>${esc(why)}</p></div>`;
 }
 const cutLine='<div class="cutline">Your report</div>';
 function rpRead(){
