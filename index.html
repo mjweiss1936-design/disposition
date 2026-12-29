@@ -188,6 +188,14 @@ textarea:focus{border-color:var(--accent);outline:none}
 .rep{margin:0;font-size:19px;line-height:1.55}
 .rep+.rep{margin-top:12px}
 .rep strong{font-weight:800;color:var(--accent)}
+.enc .kick{margin:14px 0 3px}
+.enc p{margin:0;font-size:16.5px;line-height:1.45}
+.enc .hx{font-size:18px;font-weight:650}
+.enc .ln{display:grid;grid-template-columns:62px 1fr;gap:8px;margin-top:5px}
+.enc .ln b{font:800 13.5px/1.75 var(--round);color:var(--muted)}
+.enc .ln.me b{color:var(--accent)}
+.cutline{display:flex;align-items:center;gap:12px;margin:24px 0 12px;font:800 16px/1.2 var(--round);color:var(--accent)}
+.cutline::before,.cutline::after{content:"";flex:1;height:3px;border-radius:2px;background:var(--accent)}
 .facts{display:flex;gap:10px;margin:0 0 4px}
 .facts span{flex:1;background:var(--tipbg);border:1px solid var(--tipline);border-radius:14px;padding:8px 14px;font:800 23px/1.25 var(--round)}
 .facts small{display:block;font:700 13px/1.3 var(--round);color:var(--muted)}
@@ -241,7 +249,8 @@ body.incase .foot{display:none}
 <script src="prescreener.js?v=1"></script>
 <script src="learn.js?v=1"></script>
 <script src="basics.js?v=3"></script>
-<script src="reports.js?v=1"></script>
+<script src="reports.js?v=2"></script>
+<script src="encounters.js?v=1"></script>
 <script src="job.js?v=1"></script>
 <script>
 'use strict';
@@ -721,7 +730,7 @@ function setEnd(){
 }
 
 /* ---------- learn the report: read 40, fill in age and gender, build it from pieces, fill in one word ---------- */
-const RP=[{ic:"📖",t:"Read 40 reports",d:"Just read. Nothing to answer",n:40,from:0},{ic:"👤",t:"Fill in age and gender",d:"20 reports. The answer is at the top",n:20,from:0},{ic:"🧩",t:"Build the report",d:"20 puzzles. Drag the pieces into place",n:20,from:20},{ic:"✏️",t:"Read the case, finish the report",d:"20 cases. One missing word each",n:20,from:0}];
+const RP=[{ic:"📖",t:"Read 40 reports",d:"The patient, then the report. Nothing to answer",n:40,from:0},{ic:"👤",t:"Fill in age and gender",d:"20 reports. The answer is at the top",n:20,from:0},{ic:"🧩",t:"Build the report",d:"20 puzzles. Drag the pieces into place",n:20,from:20},{ic:"✏️",t:"Read the case, finish the report",d:"20 cases. One missing word each",n:20,from:0}];
 const PK="dispo_reports";let rp=null;
 let rpAt=(()=>{const v=(getCookie(PK)||lsGet(PK)||"").split(".");return RP.map((x,i)=>Math.min(+v[i]||0,x.n))})();
 const bare=t=>t.replace(/[\[\]]/g,"");
@@ -740,9 +749,17 @@ function rpNext(){
   ${rp.m<3?`<button class="primary big" data-a="rp" data-i="${n}" type="button">Next: ${esc(RP[n].t)}</button>`:""}<button class="${rp.m<3?"":"primary "}big" data-a="home" type="button">That's enough for now</button>`);
 }
 const repHTML=q=>{const p=repParts(q).map(t=>esc(bare(t)));return `<p class="rep">${p.slice(0,3).join(" ")}</p><p class="rep"><strong>${p[3]}</strong> ${p.slice(4).join(" ")}</p>`};
+/* the case: history, what was said, what you notice, vitals and collateral, assessment */
+function encHTML(){
+  const n=ENC[RP[rp.m].from+rp.i];
+  return `<div class="card enc" style="margin-top:0"><p class="hx">${esc(n.h)}</p>
+  <p class="kick">The encounter</p>${n.e.map((t,i)=>`<p class="ln${i%2?"":" me"}"><b>${i%2?"Patient":"You"}</b><span>${t[0]==="("?`<i>${esc(t)}</i>`:`“${esc(t)}”`}</span></p>`).join("")}
+  <p class="kick">What you notice</p><p>${esc(n.s)}</p><p class="kick">Vitals, labs, collateral</p><p>${esc(n.d)}</p><p class="kick">Your assessment</p><p>${esc(n.a)}</p></div>`;
+}
+const cutLine='<div class="cutline">Your report</div>';
 function rpRead(){
   const q=rp.q;
-  screen(`${rpTop()}<p class="kick">${nm(q.k)[0]} ${esc(nm(q.k)[1])}</p><div class="card" style="margin-top:0">${repHTML(q)}</div>
+  screen(`${rpTop()}${encHTML()}${cutLine}<p class="kick">${nm(q.k)[0]} ${esc(nm(q.k)[1])}</p><div class="card" style="margin-top:0">${repHTML(q)}</div>
   ${rpNextBtn("Next")}${rp.i?`<button class="big" data-a="rpback" type="button">Go back one</button>`:""}`);
 }
 const bankHTML=w=>`<div class="bank" id="bank">${w.map(x=>`<button type="button" data-a="fillpick" data-w="${esc(x)}">${esc(x)}</button>`).join("")}</div><div id="fr"></div>`;
@@ -754,13 +771,12 @@ function rpWho(){
   <p class="kick" style="margin:14px 2px 0" id="fk">Tap the age, then the gender.</p>${bankHTML([...ages,...shuffle(["man","woman"])])}`);
 }
 function rpCase(){
-  const q=rp.q;
-  screen(`${rpTop()}<div class="card" style="margin-top:0"><p class="kick">The case</p><p class="rep"><b>${cap(q.g)}, ${q.a}.</b> ${esc(q.c)}</p></div>
+  screen(`${rpTop()}${encHTML()}
   <div id="rpr"><button class="primary big" data-a="rpreport" type="button">I read it. Show me the report</button></div>`);
 }
 function rpReport(){
   const q=rp.q,m=q.f.join(" ").match(/\[([^\]]+)\]/)[1],h=t=>esc(t).replace(/\[[^\]]+\]/,gap(0)),p=repParts(q).map(h);ss={rp:true,ans:[m],at:0};
-  $("rpr").innerHTML=`<div class="card"><p class="kick">Your report</p><p class="rep">${p.slice(0,3).join(" ")}</p><p class="rep"><strong>${p[3]}</strong> ${p.slice(4).join(" ")}</p></div>
+  $("rpr").innerHTML=`${cutLine}<div class="card"><p class="rep">${p.slice(0,3).join(" ")}</p><p class="rep"><strong>${p[3]}</strong> ${p.slice(4).join(" ")}</p></div>
   <p class="kick" style="margin:14px 2px 0" id="fk">Tap the missing word.</p>${bankHTML(shuffle([m,...q.x]))}`;
   $("rpr").scrollIntoView({block:"start",behavior:reduced()?"auto":"smooth"});
 }
